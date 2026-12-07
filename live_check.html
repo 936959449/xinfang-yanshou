@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>新房交付验收清单</title>
+<meta name="theme-color" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="验收清单">
+<meta name="description" content="新房交付当天的验收流程与防踩坑清单，数据仅保存在本机浏览器。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2026'/%3E%3Cpath d='M7 16.5l6 6L25 10' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #1c2026;
+    --sub: #5b6470;
+    --line: #e3e6ea;
+    --accent: #c8452f;
+    --accent-soft: #fdf1ee;
+    --ok: #1d7a52;
+    --warn: #a9740a;
+    --warn-soft: #fdf6e7;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 15px;
+    line-height: 1.65;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+  header {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 20px 20px 16px;
+    margin-bottom: 16px;
+  }
+  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; }
+  .lead { color: var(--sub); font-size: 14px; margin: 0; }
+  .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta input {
+    flex: 1 1 180px; border: 1px solid var(--line); border-radius: 8px;
+    padding: 7px 10px; font-size: 14px; background: #fbfcfd; color: var(--ink);
+  }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 14px;
+  }
+  h2 {
+    font-size: 17px; margin: 0 0 12px; padding-bottom: 8px;
+    border-bottom: 2px solid var(--ink); display: flex; align-items: baseline; gap: 8px;
+  }
+  h2 .n {
+    background: var(--ink); color: #fff; font-size: 12px; font-weight: 600;
+    border-radius: 4px; padding: 1px 7px; letter-spacing: .5px;
+  }
+  h3 { font-size: 15px; margin: 16px 0 8px; color: var(--ink); }
+  h3:first-child { margin-top: 0; }
+  p { margin: 8px 0; }
+  ul { margin: 8px 0; padding-left: 20px; }
+  li { margin: 4px 0; }
+  .tip {
+    background: var(--accent-soft); border-left: 3px solid var(--accent);
+    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
+  }
+  .tip b { color: var(--accent); }
+  .note {
+    background: var(--warn-soft); border-left: 3px solid var(--warn);
+    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
+  }
+  /* 勾选项 */
+  .chk { list-style: none; padding-left: 0; margin: 8px 0; }
+  .chk li { margin: 0; border-bottom: 1px dashed var(--line); }
+  .chk li:last-child { border-bottom: none; }
+  .chk label {
+    display: flex; align-items: flex-start; gap: 10px;
+    padding: 9px 4px; cursor: pointer;
+  }
+  .chk input[type=checkbox] {
+    flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px;
+    accent-color: var(--ok); cursor: pointer;
+  }
+  .chk .txt { flex: 1; }
+  .chk input:checked + .txt { color: #9aa2ac; text-decoration: line-through; }
+  .chk .why { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .chk input:checked + .txt .why { color: #b9bfc6; }
+  /* 步骤 */
+  .step { border-left: 2px solid var(--line); margin: 0 0 0 9px; padding: 0 0 14px 18px; position: relative; }
+  .step:last-child { border-left-color: transparent; padding-bottom: 0; }
+  .step::before {
+    content: ""; position: absolute; left: -8px; top: 3px;
+    width: 14px; height: 14px; border-radius: 50%;
+    background: var(--card); border: 3px solid var(--ink);
+  }
+  .step h4 { margin: 0 0 4px; font-size: 15px; }
+  .step p { margin: 4px 0; color: var(--sub); font-size: 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
+  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
+  th { background: #f4f6f8; font-weight: 600; }
+  td.fix { white-space: nowrap; font-weight: 600; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
+  .bar {
+    position: sticky; top: 0; z-index: 10; background: var(--card);
+    border-bottom: 1px solid var(--line); padding: 8px 16px;
+    display: flex; align-items: center; gap: 12px; font-size: 13px;
+  }
+  .bar .track { flex: 1; height: 6px; background: #eceff2; border-radius: 3px; overflow: hidden; }
+  .bar .fill { height: 100%; width: 0; background: var(--ok); transition: width .2s; }
+  .bar button {
+    border: 1px solid var(--line); background: #fff; border-radius: 6px;
+    padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--sub);
+  }
+  .rec { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 10px; }
+  .rec textarea {
+    width: 100%; min-height: 90px; border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px; font-family: inherit; font-size: 14px; resize: vertical; color: var(--ink);
+  }
+  footer { color: var(--sub); font-size: 12.5px; text-align: center; margin-top: 24px; line-height: 1.8; }
+  @media print {
+    body { background: #fff; font-size: 12px; }
+    .bar { display: none; }
+    section, header { break-inside: avoid; border-color: #ccc; }
+    .wrap { max-width: 100%; padding: 0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bar">
+  <span id="pct">0%</span>
+  <div class="track"><div class="fill" id="fill"></div></div>
+  <button onclick="exportData()" title="把勾选进度和记录导出成文件">备份</button>
+  <button onclick="document.getElementById('importFile').click()" title="从备份文件恢复">恢复</button>
+  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+  <button onclick="window.print()">打印</button>
+  <button onclick="resetAll()">重置</button>
+</div>
+
+<div class="wrap">
+
+<header>
+  <h1>新房交付验收清单</h1>
+  <p class="lead">交付当天的流程顺序 + 现场逐项检查 + 常见坑位。手机上可勾选，打印后手写也可以。</p>
+  <div class="meta">
+    <input placeholder="楼盘 / 房号">
+    <input placeholder="交付日期">
+    <input placeholder="陪同工程师 / 电话">
+  </div>
+</header>
+
+<section>
+  <h2><span class="n">核心</span>三条铁律</h2>
+  <div class="tip">
+    <b>1. 先看文件，再看房，最后才签字。</b>《竣工验收备案表》没拿到手之前，不要签任何“交付确认”“钥匙签收”类文件，也不要交物业费。
+  </div>
+  <div class="tip">
+    <b>2. 所有问题必须落到纸上。</b>口头承诺“会修”一律不算。写进《房屋验收记录》/《质量整改单》，双方签字，写明整改期限和复验时间。
+  </div>
+  <div class="tip">
+    <b>3. 拒收要有正当理由，并且留证据。</b>合同一般约定“收到交付通知后 30 日内办理收房，逾期视为已交付”。发现问题当天就书面提出并拍照留证，否则容易被认定为无正当理由拒收，物业费和保修期照样起算。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">流程</span>交付当天 8 步</h2>
+
+  <div class="step">
+    <h4>① 到场签到，核对身份</h4>
+    <p>建议提前半小时到，避开排队高峰。带齐：身份证原件、购房合同、全部房款发票/收据、契税与维修资金缴纳凭证、银行卡（部分项目现场补差价）、若委托他人需公证委托书。</p>
+  </div>
+
+  <div class="step">
+    <h4>② 查验交付文件（最关键一步）</h4>
+    <p>向开发商索要并核对“三书一证一表” + 《实测面积测绘报告》。缺《竣工验收备案表》即不具备法定交付条件，你有权拒绝收房并主张逾期责任。</p>
+    <ul class="chk">
+      <li><label><input type="checkbox"><span class="txt">《竣工验收备案表》<span class="why">核心中的核心。没有它 = 房屋未完成法定验收，可拒收</span></span></label></li>
+      <li><label><input type="checkbox"><span class="txt">《住宅质量保证书》<span class="why">核对其中的保修范围与期限，不得低于法定最低标准</span></span></label></li>
+      <li><label><input type="checkbox"><span class="txt">《住宅使用说明书》<span class="why">后期装修打孔、拆改的避坑依据</span></span></label></li>
+      <li><label><input type="checkbox"><span class="txt">《建筑工程质量认定书》</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">《房地产开发建设项目竣工综合验收合格证》</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">《实测面积测绘报告》<span class="why">拿来和合同面积、公摊面积逐项对</span></span></label></li>
+      <li><label><input type="checkbox"><span class="txt">消防验收、人防验收、规划核实等专项合格文件</span></label></li>
+      <li><label><input type="checkbox"><span class="txt">物业服务合同 + 收费公示<span class="why">看清物业费单价、计费起始日、有无“特约服务费”等附加项</span></span></label></li>
+    </ul>
+  </div>
+
+  <div class="step">
+    <h4>③ 交费：先问清每一笔的性质</h4>
+    <p>正常的只有：面积补差款、专项维修资金、契税（如未代缴）、物业费、垃圾清运费、预存水电燃气。任何“信息服务费”“加急费”“代办费”都要问依据，不合理就拒付并要求书面说明。</p>
+    <div class="note">
+      物业费通常从<b>书面交付通知载明的日期</b>起算，而不是从你“实际拿到钥匙”起算。所以别拖，早点去验；真有质量问题不能收房，要书面提出并保留证据。
+    </div>
+  </div>
+
+  <div class="step">
+    <h4>④ 领钥匙、门禁卡、资料包（先别签确认书）</h4>
+    <p>清点：入户门钥匙/密码卡、门禁卡、车位卡、信箱钥匙、各项说明书与保修卡、图纸包、门锁初始密码。少一样当场记下来。</p>
+  </div>
+
+  <div class="step">
+    <h4>⑤ 验房（预留 2–3 小时，别赶）</h4>
+    <p>强烈建议请第三方验房师（约 300–600 元/次），自己验容易漏。陪同的“工程师”往往只带你看表面，没问题也说“正常”。按下面分项清单逐项过。</p>
+  </div>
+
+  <div class="step">
+    <h4>⑥ 填《房屋验收记录》/《整改单》</h4>
+    <p>逐条写清位置 + 现象（例：“主卧北墙中部空鼓约 30×40cm”），双方签字盖章。要写明整改完成期限和复验日期。给自己留一份原件或拍照。</p>
+  </div>
+
+  <div class="step">
+    <h4>⑦ 抄表、拍照留档</h4>
+    <p>记录水、电、燃气、暖气表底数并拍照（避免后续被算到你的头上）。全屋每个角落拍一遍照+视频，重点拍裂缝、渗漏痕迹、修补痕迹。</p>
+  </div>
+
+  <div class="step">
+    <h4>⑧ 签收房确认书，正式拿钥匙</h4>
+    <p>有问题也通常要先签字收房再整改（很多开发商流程如此），但务必把问题写进整改单。涉及主体结构、严重渗漏等重大质量问题的，可依法拒绝收房并要求解除合同/赔偿。</p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">防坑</span>10 个高频坑位</h2>
+
+  <table>
+    <tr><th style="width:22%">坑</th><th>怎么躲</th></tr>
+    <tr><td class="fix">“先签字才能看房”</td><td>明确拒绝。签字顺序是：文件齐全 → 验房 → 记录问题 → 签字。任何让你先签字、先交钱再看房的流程都属套路，可投诉至当地住建局/12345。</td></tr>
+    <tr><td class="fix">面积“差不离”</td><td>拿《实测面积测绘报告》逐项核建筑面积、套内面积、公摊面积。合同有约定按约定；无约定时按司法解释：误差 ≤3% 据实结算；&gt;3% 你有权退房并要回已付款及利息；不退房时，超出 3% 部分的多付房款由开发商承担，少于 3% 的超出部分双倍返还。</td></tr>
+    <tr><td class="fix">保修期被缩短</td><td>法定最低：<b>主体结构/地基</b>=设计合理使用年限；<b>屋面防水、卫生间/房间/外墙防渗漏</b>=5年；<b>供热供冷</b>=2个采暖期/供冷期；<b>电气管线、给排水管道、设备安装、装修</b>=2年。保证书里的期限低于这个即违法。</td></tr>
+    <tr><td class="fix">保修起算点含糊</td><td>保修期一般自交付使用之日起算（有约定按约定）。你拖着不收房且无正当理由的，可从书面交房通知确定的交付日起算。记下这个日期。</td></tr>
+    <tr><td class="fix">闭水试验“当天做不了”</td><td>厨卫防水必须做 24 小时闭水试验，交付当天通常来不及。务必在整改单里写明“择日复验厨卫防水”，别让它混过去。</td></tr>
+    <tr><td class="fix">逾期交房违约金被绕</td><td>交付通知上的日期 ≠ 实际交付日期。房子不符合交付条件的，实际交付日顺延，逾期违约金照算。别被“通知函已送达”糊弄。</td></tr>
+    <tr><td class="fix">空鼓裂缝被淡化</td><td>参照抹灰工程验收标准：单处空鼓面积不应大于 400cm²，且每自然间空鼓处数不应超过 2 处。超出即不合格，要求铲除重抹。墙面裂缝要区分抹灰层裂缝（一般问题）与结构裂缝（重大问题，需专业鉴定）。</td></tr>
+    <tr><td class="fix">层高净高缩水</td><td>2025年5月1日起实施的《住宅项目规范》GB 55038-2025 要求新建住宅层高不低于 3.0m；此前项目按原《住宅设计规范》，卧室、起居室室内净高不低于 2.40m。层高允许偏差一般 ±10mm。拿激光测距仪实测。</td></tr>
+    <tr><td class="fix">车位/储藏室不认账</td><td>车位只认合同和产权（人防车位只有使用权、无产权）。核对车位编号、面积、是否计入公摊、有无独立电表。</td></tr>
+    <tr><td class="fix">“代签”“集体代办”</td><td>交付必须本人或公证委托代理人办理。开发商或物业代签的收房文件，对你不生效但会制造麻烦。</td></tr>
+  </table>
+</section>
+
+<section>
+  <h2><span class="n">装备</span>去之前带上这些</h2>
+  <div class="grid2">
+    <ul>
+      <li>身份证、合同、发票、缴费凭证</li>
+      <li>卷尺 / 激光测距仪（测层高、开间、进深）</li>
+      <li>空鼓锤（验墙地面空鼓）</li>
+      <li>2米靠尺 + 塞尺（墙面垂直度、地面平整度）</li>
+      <li>水平尺（窗台、地面坡度）</li>
+      <li>相位检测仪（测插座接线、漏保）</li>
+      <li>强光手电（照墙角、顶板渗漏痕迹）</li>
+    </ul>
+    <ul>
+      <li>手机 + 充电宝（拍照录像是主力）</li>
+      <li>纸笔 + 标签贴（标记问题位置）</li>
+      <li>一次性手套、口罩、鞋套</li>
+      <li>空塑料瓶或乒乓球（测地漏、地面排水坡度）</li>
+      <li>一小袋纸巾（测墙面返潮、渗水）</li>
+      <li>打印的本清单</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">检查</span>逐项验收清单</h2>
+
+  <h3>入户门</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">门扇、门框无变形、无划痕、无锈蚀；表面无色差</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">开关顺畅，锁舌回弹正常，猫眼清晰</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">门框与墙体缝隙已打胶密实，无漏光</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">门槛石无松动、无裂缝；门底部无缝隙过大</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">门锁品牌型号与合同/交付标准一致</span></label></li>
+  </ul>
+
+  <h3>墙面、顶面、地面</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">全屋空鼓敲击排查<span class="why">单处 ≤400cm²，每间 ≤2 处为合格</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">无裂缝、无脱层、无起砂、无空鼓修补色差</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">墙面垂直度、地面平整度用靠尺实测（2m 靠尺，偏差一般 ≤4mm）</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">顶板无水渍、无黄斑、无霉点（重点看卫生间上下方、窗边）</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">地面无起砂、无空鼓、无明显高低差</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">实测层高与净高，记录数据<span class="why">层高偏差一般 ±10mm</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">强光手电照墙角、踢脚线根部，看有无返潮痕迹</span></label></li>
+  </ul>
+
+  <h3>门窗（阳台、卧室、卫生间）</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">开关轻便，无卡滞、无异响；推拉扇不脱轨</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">关闭后密封条贴合，夹一张纸抽不动</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">玻璃无划痕、无裂纹、无中空起雾；3C 标识齐全</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">窗框打胶连续密实，窗台无渗水痕迹</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">五金件品牌与交付标准一致；纱窗完整</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">阳台栏杆净高实测<span class="why">新规要求不低于 1.2m，且无松动、无锈蚀</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">排水孔畅通，阳台地面有坡向地漏</span></label></li>
+  </ul>
+
+  <h3>厨房</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">烟道口位置正确，止逆阀已装，抽烟测试不返味</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">燃气表、管道、阀门完整，无锈蚀；燃气管道未被封死</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">水槽（若有）下水通畅，无渗漏</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">插座数量、位置与交付标准一致；带开关的插座正常</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">墙面、地面无裂缝，橱柜（若有）门板开合正常</span></label></li>
+  </ul>
+
+  <h3>卫生间</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">地面有坡度，泼水后能流进地漏，不积水</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">地漏、洗手盆、马桶（若有）下水通畅</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">防水层高度：淋浴区墙面防水一般不低于 1.8m，其余不低于 0.3m</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">墙角、管根、门槛处无渗漏痕迹；楼下邻居家天花无水渍<span class="why">最好当场敲门问一句楼下住户</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">排风道口正常，通风测试无返味</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">预约 24 小时闭水试验，写进整改单</span></label></li>
+  </ul>
+
+  <h3>水、电、弱电、暖气</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">配电箱回路标识清晰，与实际一一对应<span class="why">别接受“回头帮你贴”</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">每个插座用相位仪测：接线正确、漏保动作正常</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">所有开关、灯具逐一试亮；无频闪、无异响</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">每个水龙头出水正常，无滴漏、无锈水；冷热方向正确</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">给水管道无渗漏，阀门开关灵活；水表正常走字</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">网络面板、电视面板通电通信号；弱电箱内模块齐全</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">可视对讲、门禁、报警按钮等弱电设备可用</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">暖气/地暖分集水器完整，压力表读数正常，无渗漏</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">抄录并拍照：水表、电表、燃气表、热量表底数</span></label></li>
+  </ul>
+
+  <h3>公共部分与配套</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">电梯、楼道、消防栓、应急照明、疏散指示正常</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">外墙无明显裂缝、脱落、渗水</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">入户大堂、单元门、信箱、车库出入口可用</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">车位（若有）编号、位置与合同一致</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">楼板隔音抽查：敲击楼板听楼下有无明显回响<span class="why">新规要求楼板隔声性能纳入竣工必检，可索要检测报告</span></span></label></li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="n">记录</span>问题记录单（现场填写）</h2>
+  <p style="color:var(--sub);font-size:14px">每条写清「位置 + 现象 + 尺寸」。可复制多行使用。</p>
+  <div class="rec">
+    <table>
+      <tr><th style="width:6%">#</th><th style="width:26%">位置</th><th>问题描述</th><th style="width:16%">处理/期限</th></tr>
+      <tr><td>1</td><td></td><td></td><td></td></tr>
+      <tr><td>2</td><td></td><td></td><td></td></tr>
+      <tr><td>3</td><td></td><td></td><td></td></tr>
+      <tr><td>4</td><td></td><td></td><td></td></tr>
+      <tr><td>5</td><td></td><td></td><td></td></tr>
+      <tr><td>6</td><td></td><td></td><td></td></tr>
+      <tr><td>7</td><td></td><td></td><td></td></tr>
+      <tr><td>8</td><td></td><td></td><td></td></tr>
+    </table>
+    <p style="margin:10px 0 4px;font-size:14px"><b>其他备注</b>（口头承诺、待复验事项、钥匙数量等）：</p>
+    <textarea placeholder="例：开发商承诺 12月20日前完成主卧空鼓整改并通知复验；厨卫闭水试验待另行安排。"></textarea>
+    <p style="margin:10px 0 0;font-size:14px">
+      业主签字：____________　日期：__________　　开发商/工程方签字：____________　日期：__________
+    </p>
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">依据</span>政策依据（可用来讲道理）</h2>
+  <ul>
+    <li><b>《住宅项目规范》GB 55038-2025</b>（2025年5月1日起实施，强制性工程建设规范）：层高不低于 3.0m、4层以上强制加装电梯、楼板隔声标准提升并纳入竣工必检、阳台栏杆净高不低于 1.2m 等。</li>
+    <li><b>《建设工程质量管理条例》第四十条</b>：各类工程的最低保修期限；保修期自竣工验收合格之日起计算。</li>
+    <li><b>《房屋建筑工程质量保修办法》第七条</b>：最低保修期限明细；商品房屋保修期自交付使用之日起计算。</li>
+    <li><b>《最高人民法院关于审理商品房买卖合同纠纷案件适用法律若干问题的解释》第十四条</b>：面积误差 3% 的处理规则。</li>
+    <li><b>《城市房地产开发经营管理条例》</b>：项目竣工验收合格后方可交付使用。</li>
+  </ul>
+  <div class="note">
+    各地执行细则有差异（比如物业费起算日、车位权属、专项维修资金标准）。遇到争议：先找当地<b>住建局质安站</b>（质量问题）、<b>市场监管局/发改委</b>（收费问题）、<b>12345</b> 投诉；涉及重大质量问题可委托有资质的第三方检测机构出具鉴定报告。
+  </div>
+</section>
+
+<section>
+  <h2><span class="n">数据</span>你的数据存在哪</h2>
+  <p>勾选进度、房号信息、问题记录<b>全部只保存在你这台设备的浏览器本地</b>，不会上传到任何服务器，别人也看不到。</p>
+  <ul>
+    <li>刷新页面、关掉再打开，进度都还在。</li>
+    <li>数据按「浏览器 + 设备」分开存：手机上勾的，电脑上不会同步。</li>
+    <li>清除浏览器数据 / 换手机 / 用无痕模式会丢失。收房前后建议点一次顶部的<b>「备份」</b>存成文件。</li>
+    <li>换设备时：旧设备点「备份」→ 把文件传到新设备 → 点「恢复」导入即可。</li>
+  </ul>
+  <div class="tip">
+    <b>提示：</b>iPhone Safari 和微信内置浏览器不共用存储空间。用 Safari 打开并「添加到主屏幕」，体验最稳。
+  </div>
+</section>
+
+<footer>
+  政策信息核对时间：2026年12月 · 具体以你所在城市的现行规定和购房合同约定为准<br>
+  数据仅存于本机浏览器 · 祝你收房顺利。
+</footer>
+
+</div>
+
+<script>
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.chk input[type=checkbox]'));
+  var KEY = 'xinfang_yanshou_v1';
+
+  function save() {
+    var state = boxes.map(function (b) { return b.checked ? 1 : 0; });
+    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  }
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (Array.isArray(s) && s.length === boxes.length) {
+        boxes.forEach(function (b, i) { b.checked = !!s[i]; });
+      }
+    } catch (e) {}
+  }
+  function render() {
+    var done = boxes.filter(function (b) { return b.checked; }).length;
+    var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
+    document.getElementById('pct').textContent = pct + '%（' + done + '/' + boxes.length + '）';
+    document.getElementById('fill').style.width = pct + '%';
+  }
+  function resetAll() {
+    if (!confirm('确定清空全部勾选和填写内容？此操作无法撤销，建议先点「备份」。')) return;
+    boxes.forEach(function (b) { b.checked = false; });
+    if (ta) ta.value = '';
+    metas.forEach(function (inp) { inp.value = ''; });
+    save(); saveNote(); render();
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', function () { save(); render(); }); });
+
+  // 记录单内容也保存
+  var ta = document.querySelector('textarea');
+  var NOTE_KEY = KEY + '_note';
+  function saveNote() {
+    if (!ta) return;
+    try { localStorage.setItem(NOTE_KEY, ta.value); } catch (e) {}
+  }
+  if (ta) {
+    try { ta.value = localStorage.getItem(NOTE_KEY) || ''; } catch (e) {}
+    ta.addEventListener('input', saveNote);
+  }
+  var metas = Array.prototype.slice.call(document.querySelectorAll('.meta input'));
+  metas.forEach(function (inp, i) {
+    var MK = KEY + '_m' + i;
+    try { inp.value = localStorage.getItem(MK) || ''; } catch (e) {}
+    inp.addEventListener('input', function () {
+      try { localStorage.setItem(MK, inp.value); } catch (e) {}
+    });
+  });
+
+  // 备份：导出全部本地数据为 JSON 文件
+  function exportData() {
+    var data = {
+      app: 'xinfang-yanshou',
+      version: 1,
+      exportedAt: new Date().toISOString(),
+      checks: boxes.map(function (b) { return b.checked ? 1 : 0; }),
+      note: ta ? ta.value : '',
+      meta: metas.map(function (inp) { return inp.value; })
+    };
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    var d = new Date();
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+    a.href = url;
+    a.download = '新房交付验收清单-备份-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+  }
+
+  // 恢复：从备份 JSON 文件导入
+  function importData(ev) {
+    var file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var data = JSON.parse(String(reader.result));
+        if (!data || data.app !== 'xinfang-yanshou') {
+          alert('这个文件不是本清单的备份文件。');
+          return;
+        }
+        if (Array.isArray(data.checks)) {
+          boxes.forEach(function (b, i) { b.checked = !!data.checks[i]; });
+        }
+        if (typeof data.note === 'string' && ta) ta.value = data.note;
+        if (Array.isArray(data.meta)) {
+          metas.forEach(function (inp, i) {
+            if (typeof data.meta[i] === 'string') inp.value = data.meta[i];
+          });
+        }
+        save(); saveNote();
+        metas.forEach(function (inp, i) {
+          try { localStorage.setItem(KEY + '_m' + i, inp.value); } catch (e) {}
+        });
+        render();
+        alert('恢复成功。');
+      } catch (err) {
+        alert('备份文件解析失败，请确认文件完整。');
+      } finally {
+        ev.target.value = '';
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  load(); render();
+</script>
+</body>
+</html>

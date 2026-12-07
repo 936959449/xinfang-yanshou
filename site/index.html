@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="验收清单">
-<meta name="description" content="新房交付当天的验收流程与防踩坑清单，数据仅保存在本机浏览器。">
+<meta name="description" content="新房交付当天的验收流程与防踩坑清单，按实操顺序编排，数据仅保存在本机浏览器。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2026'/%3E%3Cpath d='M7 16.5l6 6L25 10' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -17,58 +17,145 @@
     --card: #ffffff;
     --ink: #1c2026;
     --sub: #5b6470;
+    --hint: #8b939e;
     --line: #e3e6ea;
+    --line-soft: #eef0f3;
     --accent: #c8452f;
     --accent-soft: #fdf1ee;
     --ok: #1d7a52;
+    --ok-soft: #eaf5f0;
     --warn: #a9740a;
     --warn-soft: #fdf6e7;
+    --nav-w: 268px;
+    --bar-h: 52px;
   }
   * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
   body {
-    margin: 0;
-    padding: 0;
-    background: var(--bg);
-    color: var(--ink);
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-size: 15px;
-    line-height: 1.65;
+    font-size: 15px; line-height: 1.65;
   }
-  .wrap { max-width: 860px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  /* ============ 顶栏 ============ */
+  .bar {
+    position: sticky; top: 0; z-index: 40;
+    background: var(--card); border-bottom: 1px solid var(--line);
+    height: var(--bar-h); padding: 0 16px;
+    display: flex; align-items: center; gap: 12px; font-size: 13px;
+  }
+  .bar .brand { font-weight: 600; font-size: 14px; white-space: nowrap; }
+  .bar .track { flex: 1; height: 6px; background: #eceff2; border-radius: 3px; overflow: hidden; min-width: 60px; }
+  .bar .fill { height: 100%; width: 0; background: var(--ok); transition: width .25s; }
+  .bar .pct { color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .bar button {
+    border: 1px solid var(--line); background: #fff; border-radius: 6px;
+    padding: 5px 10px; font-size: 12px; cursor: pointer; color: var(--sub);
+    white-space: nowrap; font-family: inherit;
+  }
+  .bar button:hover { border-color: #cfd4da; color: var(--ink); }
+
+  /* ============ 布局 ============ */
+  .layout { display: flex; align-items: flex-start; }
+  .side {
+    position: sticky; top: var(--bar-h); flex: 0 0 var(--nav-w); width: var(--nav-w);
+    height: calc(100vh - var(--bar-h)); overflow-y: auto;
+    padding: 20px 14px 28px; border-right: 1px solid var(--line); background: var(--card);
+  }
+  .side .side-h {
+    font-size: 12px; color: var(--hint); letter-spacing: .5px;
+    padding: 0 8px 10px; border-bottom: 1px solid var(--line-soft); margin-bottom: 12px;
+  }
+  .navlist { list-style: none; margin: 0; padding: 0; position: relative; }
+  .navlist::before {
+    content: ""; position: absolute; left: 21px; top: 18px; bottom: 18px;
+    width: 2px; background: var(--line);
+  }
+  .navlist li { position: relative; margin: 0; }
+  .navlist a {
+    display: flex; gap: 12px; align-items: flex-start;
+    padding: 9px 8px; border-radius: 8px; text-decoration: none; color: var(--sub);
+    transition: background .15s;
+  }
+  .navlist a:hover { background: #f5f7f9; }
+  .navlist .dot {
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+    background: var(--card); border: 2px solid var(--line); color: var(--hint);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; z-index: 1; transition: all .2s;
+    font-variant-numeric: tabular-nums;
+  }
+  .navlist .tt { flex: 1; min-width: 0; padding-top: 2px; }
+  .navlist .tt b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; }
+  .navlist .tt span { display: block; font-size: 12px; color: var(--hint); line-height: 1.5; }
+  .navlist li.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .navlist li.done .dot::after { content: "\2713"; font-size: 14px; }
+  .navlist li.done .dot i { display: none; }
+  .navlist li.active a { background: var(--accent-soft); }
+  .navlist li.active .dot { border-color: var(--accent); background: var(--accent); color: #fff; }
+  .navlist li.active .tt b { color: var(--accent); }
+  .navlist .cnt {
+    flex: 0 0 auto; font-size: 11px; color: var(--hint);
+    font-variant-numeric: tabular-nums; padding-top: 5px;
+  }
+  .side .side-f { margin-top: 16px; padding: 10px 8px 0; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--hint); line-height: 1.7; }
+
+  .main { flex: 1; min-width: 0; padding: 20px 24px 80px; }
+  .wrap { max-width: 800px; margin: 0 auto; }
+
+  /* ============ 移动端步骤条 ============ */
+  .mstep { display: none; }
+  .mstep .ms-in {
+    position: sticky; top: var(--bar-h); z-index: 30;
+    background: var(--card); border-bottom: 1px solid var(--line);
+    padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+  }
+  .mstep .ms-btn {
+    border: 1px solid var(--line); background: #fff; border-radius: 6px;
+    width: 32px; height: 32px; font-size: 15px; cursor: pointer; color: var(--sub);
+    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  }
+  .mstep .ms-btn:disabled { opacity: .35; cursor: default; }
+  .mstep .ms-info { flex: 1; min-width: 0; text-align: center; }
+  .mstep .ms-n { font-size: 11px; color: var(--hint); letter-spacing: .5px; }
+  .mstep .ms-t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* ============ 通用块 ============ */
   header {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 20px 20px 16px;
-    margin-bottom: 16px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 20px 22px 16px; margin-bottom: 16px;
   }
   h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; }
   .lead { color: var(--sub); font-size: 14px; margin: 0; }
   .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
   .meta input {
-    flex: 1 1 180px; border: 1px solid var(--line); border-radius: 8px;
+    flex: 1 1 170px; border: 1px solid var(--line); border-radius: 8px;
     padding: 7px 10px; font-size: 14px; background: #fbfcfd; color: var(--ink);
+    font-family: inherit;
   }
+  .meta input:focus { outline: none; border-color: #b9c0c8; background: #fff; }
+
   section {
-    background: var(--card);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    padding: 18px 20px;
-    margin-bottom: 14px;
+    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 22px; margin-bottom: 14px; scroll-margin-top: calc(var(--bar-h) + 14px);
   }
-  h2 {
-    font-size: 17px; margin: 0 0 12px; padding-bottom: 8px;
-    border-bottom: 2px solid var(--ink); display: flex; align-items: baseline; gap: 8px;
+  .sec-h {
+    display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px;
+    padding-bottom: 10px; border-bottom: 2px solid var(--ink);
   }
-  h2 .n {
+  .sec-h .num {
     background: var(--ink); color: #fff; font-size: 12px; font-weight: 600;
-    border-radius: 4px; padding: 1px 7px; letter-spacing: .5px;
+    border-radius: 4px; padding: 2px 8px; letter-spacing: .5px; white-space: nowrap;
   }
-  h3 { font-size: 15px; margin: 16px 0 8px; color: var(--ink); }
-  h3:first-child { margin-top: 0; }
+  .sec-h h2 { font-size: 17px; margin: 0; }
+  .sec-sub { color: var(--sub); font-size: 13.5px; margin: 10px 0 12px; }
+  h3 { font-size: 15px; margin: 18px 0 8px; }
+  h3:first-of-type { margin-top: 6px; }
   p { margin: 8px 0; }
   ul { margin: 8px 0; padding-left: 20px; }
   li { margin: 4px 0; }
+
   .tip {
     background: var(--accent-soft); border-left: 3px solid var(--accent);
     padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
@@ -78,24 +165,27 @@
     background: var(--warn-soft); border-left: 3px solid var(--warn);
     padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
   }
+  .okbox {
+    background: var(--ok-soft); border-left: 3px solid var(--ok);
+    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
+  }
+
   /* 勾选项 */
   .chk { list-style: none; padding-left: 0; margin: 8px 0; }
   .chk li { margin: 0; border-bottom: 1px dashed var(--line); }
   .chk li:last-child { border-bottom: none; }
-  .chk label {
-    display: flex; align-items: flex-start; gap: 10px;
-    padding: 9px 4px; cursor: pointer;
-  }
+  .chk label { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; cursor: pointer; }
   .chk input[type=checkbox] {
     flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px;
     accent-color: var(--ok); cursor: pointer;
   }
   .chk .txt { flex: 1; }
   .chk input:checked + .txt { color: #9aa2ac; text-decoration: line-through; }
-  .chk .why { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; }
+  .chk .why { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; text-decoration: none; }
   .chk input:checked + .txt .why { color: #b9bfc6; }
-  /* 步骤 */
-  .step { border-left: 2px solid var(--line); margin: 0 0 0 9px; padding: 0 0 14px 18px; position: relative; }
+
+  /* 流程步骤 */
+  .step { border-left: 2px solid var(--line); margin: 0 0 0 9px; padding: 0 0 16px 18px; position: relative; }
   .step:last-child { border-left-color: transparent; padding-bottom: 0; }
   .step::before {
     content: ""; position: absolute; left: -8px; top: 3px;
@@ -104,41 +194,137 @@
   }
   .step h4 { margin: 0 0 4px; font-size: 15px; }
   .step p { margin: 4px 0; color: var(--sub); font-size: 14px; }
+
   table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
   th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
   th { background: #f4f6f8; font-weight: 600; }
   td.fix { white-space: nowrap; font-weight: 600; }
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-  @media (max-width: 640px) { .grid2 { grid-template-columns: 1fr; } }
-  .bar {
-    position: sticky; top: 0; z-index: 10; background: var(--card);
-    border-bottom: 1px solid var(--line); padding: 8px 16px;
-    display: flex; align-items: center; gap: 12px; font-size: 13px;
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
+
+  /* 章节底部导航 */
+  .sec-nav {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft);
   }
-  .bar .track { flex: 1; height: 6px; background: #eceff2; border-radius: 3px; overflow: hidden; }
-  .bar .fill { height: 100%; width: 0; background: var(--ok); transition: width .2s; }
-  .bar button {
-    border: 1px solid var(--line); background: #fff; border-radius: 6px;
-    padding: 4px 10px; font-size: 12px; cursor: pointer; color: var(--sub);
+  .sec-nav .sp { flex: 1; }
+  .btn {
+    border: 1px solid var(--line); background: #fff; border-radius: 8px;
+    padding: 8px 14px; font-size: 13.5px; cursor: pointer; color: var(--sub);
+    font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
   }
+  .btn:hover { border-color: #cfd4da; color: var(--ink); }
+  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .btn.primary:hover { background: #2f353d; color: #fff; }
+  .btn.sm { padding: 5px 10px; font-size: 12.5px; }
+
+  /* ============ 问题记录单 ============ */
   .rec { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 10px; }
-  .rec textarea {
-    width: 100%; min-height: 90px; border: 1px solid var(--line); border-radius: 6px;
-    padding: 8px; font-family: inherit; font-size: 14px; resize: vertical; color: var(--ink);
+  .rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
+  .rec-head .hint { font-size: 13px; color: var(--sub); flex: 1; min-width: 180px; }
+  .rec table { margin: 0; table-layout: fixed; }
+  .rec th, .rec td { padding: 0; }
+  .rec th { padding: 8px 10px; }
+  .rec td { border-top: none; }
+  .rec tr:first-child td { border-top: 1px solid var(--line); }
+  .rec td.idx {
+    width: 44px; text-align: center; color: var(--hint); font-size: 13px;
+    font-variant-numeric: tabular-nums; vertical-align: middle; background: #fbfcfd;
   }
-  footer { color: var(--sub); font-size: 12.5px; text-align: center; margin-top: 24px; line-height: 1.8; }
+  .rec td.del { width: 40px; text-align: center; vertical-align: middle; }
+  .rec textarea, .rec input[type=text] {
+    width: 100%; border: none; background: transparent; resize: none; overflow: hidden;
+    padding: 9px 10px; font-family: inherit; font-size: 14px; line-height: 1.6;
+    color: var(--ink); display: block; min-height: 38px;
+  }
+  .rec textarea:focus, .rec input[type=text]:focus { outline: 2px solid #d7dce2; outline-offset: -2px; background: #fcfdfe; }
+  .rec textarea::placeholder, .rec input::placeholder { color: #c3c9d0; }
+  .rec .delbtn {
+    border: none; background: transparent; color: #c3c9d0; cursor: pointer;
+    font-size: 16px; line-height: 1; padding: 6px; border-radius: 4px;
+  }
+  .rec .delbtn:hover { color: var(--accent); background: var(--accent-soft); }
+  .rec-tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-top: 14px; }
+  .sign .f { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+  .sign .f span { color: var(--sub); white-space: nowrap; }
+  .sign .f input {
+    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--line);
+    padding: 6px 4px; font-family: inherit; font-size: 14px; color: var(--ink); background: transparent;
+  }
+  .sign .f input:focus { outline: none; border-bottom-color: var(--ink); }
+  .rec-note { margin-top: 14px; }
+  .rec-note label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .rec-note textarea {
+    width: 100%; min-height: 84px; border: 1px solid var(--line); border-radius: 6px;
+    padding: 8px 10px; font-family: inherit; font-size: 14px; resize: vertical; color: var(--ink);
+    line-height: 1.6;
+  }
+  .rec-note textarea:focus { outline: none; border-color: #b9c0c8; }
+  .rec-sum { font-size: 13px; color: var(--sub); margin-top: 10px; }
+
+  footer { color: var(--hint); font-size: 12.5px; text-align: center; margin-top: 26px; line-height: 1.8; }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 1000px) {
+    .side { display: none; }
+    .mstep { display: block; }
+    .main { padding: 14px 12px 80px; }
+    .bar .brand { display: none; }
+  }
+  @media (max-width: 720px) {
+    .grid2 { grid-template-columns: 1fr; }
+    section { padding: 16px 14px; }
+    header { padding: 18px 16px 14px; }
+    h1 { font-size: 20px; }
+    .sec-h { flex-wrap: wrap; gap: 6px 10px; }
+    .sign { grid-template-columns: 1fr; }
+    /* 记录单改卡片式 */
+    .rec table, .rec tbody, .rec tr, .rec td { display: block; width: 100%; }
+    .rec thead { display: none; }
+    .rec { padding: 10px; }
+    .rec tr {
+      border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px;
+      overflow: hidden; background: #fff;
+    }
+    .rec tr:first-child td { border-top: none; }
+    .rec td { border: none !important; border-bottom: 1px solid var(--line-soft) !important; }
+    .rec td.idx {
+      width: 100%; text-align: left; padding: 7px 10px; background: #f7f9fa;
+      font-weight: 600; color: var(--sub); display: flex; justify-content: space-between; align-items: center;
+    }
+    .rec td.idx .delbtn { padding: 2px 6px; }
+    .rec td.del { display: none; }
+    .rec td[data-label]::before {
+      content: attr(data-label); display: block; font-size: 11.5px; color: var(--hint);
+      padding: 6px 10px 0;
+    }
+    .rec td[data-label] textarea, .rec td[data-label] input { padding-top: 4px; }
+  }
+  @media (max-width: 420px) {
+    .bar { gap: 8px; padding: 0 10px; }
+    .bar button { padding: 5px 8px; }
+  }
+
+  /* ============ 打印 ============ */
   @media print {
     body { background: #fff; font-size: 12px; }
-    .bar { display: none; }
+    .bar, .side, .mstep, .sec-nav, .rec-tools, .rec .delbtn, .rec td.del { display: none !important; }
+    .layout { display: block; }
+    .main { padding: 0; }
+    .wrap { max-width: 100%; }
     section, header { break-inside: avoid; border-color: #ccc; }
-    .wrap { max-width: 100%; padding: 0; }
+    .rec td.del { display: none; }
+    .rec textarea, .rec input { resize: none; }
+    .chk input:checked + .txt { color: #000; text-decoration: none; }
   }
 </style>
 </head>
 <body>
 
 <div class="bar">
-  <span id="pct">0%</span>
+  <span class="brand">新房交付验收清单</span>
+  <span class="pct" id="pct">0%</span>
   <div class="track"><div class="fill" id="fill"></div></div>
   <button onclick="exportData()" title="把勾选进度和记录导出成文件">备份</button>
   <button onclick="document.getElementById('importFile').click()" title="从备份文件恢复">恢复</button>
@@ -147,11 +333,42 @@
   <button onclick="resetAll()">重置</button>
 </div>
 
+<div class="mstep">
+  <div class="ms-in">
+    <button class="ms-btn" id="msPrev" onclick="goStep(cur - 1)" aria-label="上一步">&#8249;</button>
+    <div class="ms-info">
+      <div class="ms-n" id="msN">步骤 1 / 7</div>
+      <div class="ms-t" id="msT">三条铁律</div>
+    </div>
+    <button class="ms-btn" id="msNext" onclick="goStep(cur + 1)" aria-label="下一步">&#8250;</button>
+  </div>
+</div>
+
+<div class="layout">
+
+<nav class="side" aria-label="步骤导航">
+  <div class="side-h">按顺序走 · 共 7 步</div>
+  <ol class="navlist" id="navlist">
+    <li data-s="1"><a href="#s1"><span class="dot"><i>1</i></span><span class="tt"><b>三条铁律</b><span>先看，心里有数</span></span><span class="cnt"></span></a></li>
+    <li data-s="2"><a href="#s2"><span class="dot"><i>2</i></span><span class="tt"><b>去之前带上这些</b><span>出发前清点</span></span><span class="cnt"></span></a></li>
+    <li data-s="3"><a href="#s3"><span class="dot"><i>3</i></span><span class="tt"><b>开始前必看避坑</b><span>10 个高频坑位</span></span><span class="cnt"></span></a></li>
+    <li data-s="4"><a href="#s4"><span class="dot"><i>4</i></span><span class="tt"><b>交付当天流程</b><span>现场 8 步走</span></span><span class="cnt"></span></a></li>
+    <li data-s="5"><a href="#s5"><span class="dot"><i>5</i></span><span class="tt"><b>逐项验收清单</b><span>验房时逐条勾</span></span><span class="cnt"></span></a></li>
+    <li data-s="6"><a href="#s6"><span class="dot"><i>6</i></span><span class="tt"><b>问题记录单</b><span>现场填写、双方签字</span></span><span class="cnt"></span></a></li>
+    <li data-s="7"><a href="#s7"><span class="dot"><i>7</i></span><span class="tt"><b>收房后与政策依据</b><span>保修期、维权渠道</span></span><span class="cnt"></span></a></li>
+  </ol>
+  <div class="side-f">
+    勾选和填写的内容只存在这台设备的浏览器里，不上传服务器。<br>
+    收房前后各点一次「备份」。
+  </div>
+</nav>
+
+<main class="main">
 <div class="wrap">
 
 <header>
   <h1>新房交付验收清单</h1>
-  <p class="lead">交付当天的流程顺序 + 现场逐项检查 + 常见坑位。手机上可勾选，打印后手写也可以。</p>
+  <p class="lead">按实操先后顺序编排：先懂规则 → 备齐东西 → 避开坑 → 现场流程 → 逐项验 → 记录签字 → 收房后。手机上可勾选、可填写，也能打印。</p>
   <div class="meta">
     <input placeholder="楼盘 / 房号">
     <input placeholder="交付日期">
@@ -159,8 +376,11 @@
   </div>
 </header>
 
-<section>
-  <h2><span class="n">核心</span>三条铁律</h2>
+<!-- ==================== 步骤 1 ==================== -->
+<section id="s1" data-step="1">
+  <div class="sec-h"><span class="num">步骤 1</span><h2>三条铁律：先看，心里有数</h2></div>
+  <p class="sec-sub">出发前花两分钟看完这三条。整个验收过程的所有判断都基于它们。</p>
+
   <div class="tip">
     <b>1. 先看文件，再看房，最后才签字。</b>《竣工验收备案表》没拿到手之前，不要签任何“交付确认”“钥匙签收”类文件，也不要交物业费。
   </div>
@@ -170,14 +390,77 @@
   <div class="tip">
     <b>3. 拒收要有正当理由，并且留证据。</b>合同一般约定“收到交付通知后 30 日内办理收房，逾期视为已交付”。发现问题当天就书面提出并拍照留证，否则容易被认定为无正当理由拒收，物业费和保修期照样起算。
   </div>
+
+  <div class="sec-nav"><a class="btn" href="#s1" onclick="goStep(1);return false;">回到顶部</a><span class="sp"></span><a class="btn primary" href="#s2" onclick="goStep(2);return false;">下一步：去之前带上这些 &rarr;</a></div>
 </section>
 
-<section>
-  <h2><span class="n">流程</span>交付当天 8 步</h2>
+<!-- ==================== 步骤 2 ==================== -->
+<section id="s2" data-step="2">
+  <div class="sec-h"><span class="num">步骤 2</span><h2>去之前带上这些</h2></div>
+  <p class="sec-sub">出发前一晚对着勾一遍，缺的东西当天补不上。</p>
+
+  <h3>证件材料</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">身份证原件<span class="why">委托他人代办需公证委托书</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">购房合同<span class="why">核对面积、交付标准、违约条款</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">全部房款发票 / 收据</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">契税、维修资金缴纳凭证</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">银行卡<span class="why">部分项目现场要补面积差价</span></span></label></li>
+  </ul>
+
+  <h3>验房工具</h3>
+  <ul class="chk">
+    <li><label><input type="checkbox"><span class="txt">卷尺 / 激光测距仪<span class="why">测层高、开间、进深</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">空鼓锤<span class="why">验墙地面空鼓，最容易漏的工具</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">2 米靠尺 + 塞尺<span class="why">墙面垂直度、地面平整度</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">水平尺<span class="why">窗台、地面排水坡度</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">相位检测仪<span class="why">测插座接线是否正确、漏保是否动作</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">强光手电<span class="why">照墙角、顶板找渗漏痕迹</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">手机 + 充电宝<span class="why">拍照录像是主力，存证全靠它</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">纸笔 + 标签贴<span class="why">标记问题位置，免得回头找不到</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">空塑料瓶或乒乓球<span class="why">测地漏通畅、地面排水坡度</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">纸巾<span class="why">按墙面看有无返潮、渗水</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">一次性手套、口罩、鞋套</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">本清单<span class="why">手机上打开，或打印出来</span></span></label></li>
+  </ul>
+
+  <div class="note">
+    <b>没工具也能验，但会漏。</b>空鼓、插座接线、平整度这三项靠肉眼基本查不出来。花 300–600 元请第三方验房师是性价比最高的选择。
+  </div>
+
+  <div class="sec-nav"><a class="btn" href="#s1" onclick="goStep(1);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s3" onclick="goStep(3);return false;">下一步：必看避坑 &rarr;</a></div>
+</section>
+
+<!-- ==================== 步骤 3 ==================== -->
+<section id="s3" data-step="3">
+  <div class="sec-h"><span class="num">步骤 3</span><h2>开始前必看避坑</h2></div>
+  <p class="sec-sub">这 10 个是收房现场最高频的套路。提前知道，就不会当场被绕进去。</p>
+
+  <table>
+    <tr><th style="width:22%">坑</th><th>怎么躲</th></tr>
+    <tr><td class="fix">“先签字才能看房”</td><td>明确拒绝。签字顺序是：文件齐全 → 验房 → 记录问题 → 签字。任何让你先签字、先交钱再看房的流程都属套路，可投诉至当地住建局/12345。</td></tr>
+    <tr><td class="fix">面积“差不离”</td><td>拿《实测面积测绘报告》逐项核建筑面积、套内面积、公摊面积。合同有约定按约定；无约定时按司法解释：误差 ≤3% 据实结算；&gt;3% 你有权退房并要回已付款及利息；不退房时，超出 3% 部分的多付房款由开发商承担，少于 3% 的超出部分双倍返还。</td></tr>
+    <tr><td class="fix">保修期被缩短</td><td>法定最低：<b>主体结构/地基</b>=设计合理使用年限；<b>屋面防水、卫生间/房间/外墙防渗漏</b>=5年；<b>供热供冷</b>=2个采暖期/供冷期；<b>电气管线、给排水管道、设备安装、装修</b>=2年。保证书里的期限低于这个即违法。</td></tr>
+    <tr><td class="fix">保修起算点含糊</td><td>保修期一般自交付使用之日起算（有约定按约定）。你拖着不收房且无正当理由的，可从书面交房通知确定的交付日起算。记下这个日期。</td></tr>
+    <tr><td class="fix">闭水试验“当天做不了”</td><td>厨卫防水必须做 24 小时闭水试验，交付当天通常来不及。务必在整改单里写明“择日复验厨卫防水”，别让它混过去。</td></tr>
+    <tr><td class="fix">逾期交房违约金被绕</td><td>交付通知上的日期 ≠ 实际交付日期。房子不符合交付条件的，实际交付日顺延，逾期违约金照算。别被“通知函已送达”糊弄。</td></tr>
+    <tr><td class="fix">空鼓裂缝被淡化</td><td>参照抹灰工程验收标准：单处空鼓面积不应大于 400cm²，且每自然间空鼓处数不应超过 2 处。超出即不合格，要求铲除重抹。墙面裂缝要区分抹灰层裂缝（一般问题）与结构裂缝（重大问题，需专业鉴定）。</td></tr>
+    <tr><td class="fix">层高净高缩水</td><td>2025年5月1日起实施的《住宅项目规范》GB 55038-2025 要求新建住宅层高不低于 3.0m；此前项目按原《住宅设计规范》，卧室、起居室室内净高不低于 2.40m。层高允许偏差一般 ±10mm。拿激光测距仪实测。</td></tr>
+    <tr><td class="fix">车位/储藏室不认账</td><td>车位只认合同和产权（人防车位只有使用权、无产权）。核对车位编号、面积、是否计入公摊、有无独立电表。</td></tr>
+    <tr><td class="fix">“代签”“集体代办”</td><td>交付必须本人或公证委托代理人办理。开发商或物业代签的收房文件，对你不生效但会制造麻烦。</td></tr>
+  </table>
+
+  <div class="sec-nav"><a class="btn" href="#s2" onclick="goStep(2);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s4" onclick="goStep(4);return false;">下一步：交付当天流程 &rarr;</a></div>
+</section>
+
+<!-- ==================== 步骤 4 ==================== -->
+<section id="s4" data-step="4">
+  <div class="sec-h"><span class="num">步骤 4</span><h2>交付当天流程：现场 8 步走</h2></div>
+  <p class="sec-sub">到了现场照这个顺序走，别被工作人员带着跑。</p>
 
   <div class="step">
     <h4>① 到场签到，核对身份</h4>
-    <p>建议提前半小时到，避开排队高峰。带齐：身份证原件、购房合同、全部房款发票/收据、契税与维修资金缴纳凭证、银行卡（部分项目现场补差价）、若委托他人需公证委托书。</p>
+    <p>建议提前半小时到，避开排队高峰。证件材料见步骤 2。</p>
   </div>
 
   <div class="step">
@@ -210,12 +493,12 @@
 
   <div class="step">
     <h4>⑤ 验房（预留 2–3 小时，别赶）</h4>
-    <p>强烈建议请第三方验房师（约 300–600 元/次），自己验容易漏。陪同的“工程师”往往只带你看表面，没问题也说“正常”。按下面分项清单逐项过。</p>
+    <p>陪同的“工程师”往往只带你看表面，没问题也说“正常”。按<b>步骤 5</b> 的清单逐项过，一条都别跳。</p>
   </div>
 
   <div class="step">
-    <h4>⑥ 填《房屋验收记录》/《整改单》</h4>
-    <p>逐条写清位置 + 现象（例：“主卧北墙中部空鼓约 30×40cm”），双方签字盖章。要写明整改完成期限和复验日期。给自己留一份原件或拍照。</p>
+    <h4>⑥ 填整改单</h4>
+    <p>用<b>步骤 6</b> 的记录单逐条写清位置 + 现象 + 尺寸，双方签字盖章，写明整改完成期限和复验日期。给自己留一份原件或拍照。</p>
   </div>
 
   <div class="step">
@@ -227,51 +510,14 @@
     <h4>⑧ 签收房确认书，正式拿钥匙</h4>
     <p>有问题也通常要先签字收房再整改（很多开发商流程如此），但务必把问题写进整改单。涉及主体结构、严重渗漏等重大质量问题的，可依法拒绝收房并要求解除合同/赔偿。</p>
   </div>
+
+  <div class="sec-nav"><a class="btn" href="#s3" onclick="goStep(3);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s5" onclick="goStep(5);return false;">下一步：逐项验收清单 &rarr;</a></div>
 </section>
 
-<section>
-  <h2><span class="n">防坑</span>10 个高频坑位</h2>
-
-  <table>
-    <tr><th style="width:22%">坑</th><th>怎么躲</th></tr>
-    <tr><td class="fix">“先签字才能看房”</td><td>明确拒绝。签字顺序是：文件齐全 → 验房 → 记录问题 → 签字。任何让你先签字、先交钱再看房的流程都属套路，可投诉至当地住建局/12345。</td></tr>
-    <tr><td class="fix">面积“差不离”</td><td>拿《实测面积测绘报告》逐项核建筑面积、套内面积、公摊面积。合同有约定按约定；无约定时按司法解释：误差 ≤3% 据实结算；&gt;3% 你有权退房并要回已付款及利息；不退房时，超出 3% 部分的多付房款由开发商承担，少于 3% 的超出部分双倍返还。</td></tr>
-    <tr><td class="fix">保修期被缩短</td><td>法定最低：<b>主体结构/地基</b>=设计合理使用年限；<b>屋面防水、卫生间/房间/外墙防渗漏</b>=5年；<b>供热供冷</b>=2个采暖期/供冷期；<b>电气管线、给排水管道、设备安装、装修</b>=2年。保证书里的期限低于这个即违法。</td></tr>
-    <tr><td class="fix">保修起算点含糊</td><td>保修期一般自交付使用之日起算（有约定按约定）。你拖着不收房且无正当理由的，可从书面交房通知确定的交付日起算。记下这个日期。</td></tr>
-    <tr><td class="fix">闭水试验“当天做不了”</td><td>厨卫防水必须做 24 小时闭水试验，交付当天通常来不及。务必在整改单里写明“择日复验厨卫防水”，别让它混过去。</td></tr>
-    <tr><td class="fix">逾期交房违约金被绕</td><td>交付通知上的日期 ≠ 实际交付日期。房子不符合交付条件的，实际交付日顺延，逾期违约金照算。别被“通知函已送达”糊弄。</td></tr>
-    <tr><td class="fix">空鼓裂缝被淡化</td><td>参照抹灰工程验收标准：单处空鼓面积不应大于 400cm²，且每自然间空鼓处数不应超过 2 处。超出即不合格，要求铲除重抹。墙面裂缝要区分抹灰层裂缝（一般问题）与结构裂缝（重大问题，需专业鉴定）。</td></tr>
-    <tr><td class="fix">层高净高缩水</td><td>2025年5月1日起实施的《住宅项目规范》GB 55038-2025 要求新建住宅层高不低于 3.0m；此前项目按原《住宅设计规范》，卧室、起居室室内净高不低于 2.40m。层高允许偏差一般 ±10mm。拿激光测距仪实测。</td></tr>
-    <tr><td class="fix">车位/储藏室不认账</td><td>车位只认合同和产权（人防车位只有使用权、无产权）。核对车位编号、面积、是否计入公摊、有无独立电表。</td></tr>
-    <tr><td class="fix">“代签”“集体代办”</td><td>交付必须本人或公证委托代理人办理。开发商或物业代签的收房文件，对你不生效但会制造麻烦。</td></tr>
-  </table>
-</section>
-
-<section>
-  <h2><span class="n">装备</span>去之前带上这些</h2>
-  <div class="grid2">
-    <ul>
-      <li>身份证、合同、发票、缴费凭证</li>
-      <li>卷尺 / 激光测距仪（测层高、开间、进深）</li>
-      <li>空鼓锤（验墙地面空鼓）</li>
-      <li>2米靠尺 + 塞尺（墙面垂直度、地面平整度）</li>
-      <li>水平尺（窗台、地面坡度）</li>
-      <li>相位检测仪（测插座接线、漏保）</li>
-      <li>强光手电（照墙角、顶板渗漏痕迹）</li>
-    </ul>
-    <ul>
-      <li>手机 + 充电宝（拍照录像是主力）</li>
-      <li>纸笔 + 标签贴（标记问题位置）</li>
-      <li>一次性手套、口罩、鞋套</li>
-      <li>空塑料瓶或乒乓球（测地漏、地面排水坡度）</li>
-      <li>一小袋纸巾（测墙面返潮、渗水）</li>
-      <li>打印的本清单</li>
-    </ul>
-  </div>
-</section>
-
-<section>
-  <h2><span class="n">检查</span>逐项验收清单</h2>
+<!-- ==================== 步骤 5 ==================== -->
+<section id="s5" data-step="5">
+  <div class="sec-h"><span class="num">步骤 5</span><h2>逐项验收清单</h2></div>
+  <p class="sec-sub">验房时边看边勾。发现问题直接记到步骤 6 的记录单里。</p>
 
   <h3>入户门</h3>
   <ul class="chk">
@@ -286,8 +532,8 @@
   <ul class="chk">
     <li><label><input type="checkbox"><span class="txt">全屋空鼓敲击排查<span class="why">单处 ≤400cm²，每间 ≤2 处为合格</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">无裂缝、无脱层、无起砂、无空鼓修补色差</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">墙面垂直度、地面平整度用靠尺实测（2m 靠尺，偏差一般 ≤4mm）</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">顶板无水渍、无黄斑、无霉点（重点看卫生间上下方、窗边）</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">墙面垂直度、地面平整度用靠尺实测<span class="why">2m 靠尺，偏差一般 ≤4mm</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">顶板无水渍、无黄斑、无霉点<span class="why">重点看卫生间上下方、窗边</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">地面无起砂、无空鼓、无明显高低差</span></label></li>
     <li><label><input type="checkbox"><span class="txt">实测层高与净高，记录数据<span class="why">层高偏差一般 ±10mm</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">强光手电照墙角、踢脚线根部，看有无返潮痕迹</span></label></li>
@@ -317,7 +563,7 @@
   <ul class="chk">
     <li><label><input type="checkbox"><span class="txt">地面有坡度，泼水后能流进地漏，不积水</span></label></li>
     <li><label><input type="checkbox"><span class="txt">地漏、洗手盆、马桶（若有）下水通畅</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">防水层高度：淋浴区墙面防水一般不低于 1.8m，其余不低于 0.3m</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">防水层高度达标<span class="why">淋浴区墙面一般不低于 1.8m，其余不低于 0.3m</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">墙角、管根、门槛处无渗漏痕迹；楼下邻居家天花无水渍<span class="why">最好当场敲门问一句楼下住户</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">排风道口正常，通风测试无返味</span></label></li>
     <li><label><input type="checkbox"><span class="txt">预约 24 小时闭水试验，写进整改单</span></label></li>
@@ -344,47 +590,78 @@
     <li><label><input type="checkbox"><span class="txt">车位（若有）编号、位置与合同一致</span></label></li>
     <li><label><input type="checkbox"><span class="txt">楼板隔音抽查：敲击楼板听楼下有无明显回响<span class="why">新规要求楼板隔声性能纳入竣工必检，可索要检测报告</span></span></label></li>
   </ul>
+
+  <div class="sec-nav"><a class="btn" href="#s4" onclick="goStep(4);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s6" onclick="goStep(6);return false;">下一步：填问题记录单 &rarr;</a></div>
 </section>
 
-<section>
-  <h2><span class="n">记录</span>问题记录单（现场填写）</h2>
-  <p style="color:var(--sub);font-size:14px">每条写清「位置 + 现象 + 尺寸」。可复制多行使用。</p>
+<!-- ==================== 步骤 6 ==================== -->
+<section id="s6" data-step="6">
+  <div class="sec-h"><span class="num">步骤 6</span><h2>问题记录单（现场填写）</h2></div>
+  <p class="sec-sub">每条写清「位置 + 现象 + 尺寸」。可以直接在这里打字，也可以打印后手写。</p>
+
   <div class="rec">
+    <div class="rec-head">
+      <span class="hint">写完让陪同工程师签字确认，自己拍照留一份。</span>
+      <button class="btn sm" onclick="addRow()">+ 加一行</button>
+      <button class="btn sm" onclick="clearRows()">清空</button>
+    </div>
+
     <table>
-      <tr><th style="width:6%">#</th><th style="width:26%">位置</th><th>问题描述</th><th style="width:16%">处理/期限</th></tr>
-      <tr><td>1</td><td></td><td></td><td></td></tr>
-      <tr><td>2</td><td></td><td></td><td></td></tr>
-      <tr><td>3</td><td></td><td></td><td></td></tr>
-      <tr><td>4</td><td></td><td></td><td></td></tr>
-      <tr><td>5</td><td></td><td></td><td></td></tr>
-      <tr><td>6</td><td></td><td></td><td></td></tr>
-      <tr><td>7</td><td></td><td></td><td></td></tr>
-      <tr><td>8</td><td></td><td></td><td></td></tr>
+      <thead>
+        <tr>
+          <th style="width:44px">#</th>
+          <th style="width:26%">位置</th>
+          <th>问题描述</th>
+          <th style="width:20%">处理 / 期限</th>
+          <th style="width:40px"></th>
+        </tr>
+      </thead>
+      <tbody id="recBody"></tbody>
     </table>
-    <p style="margin:10px 0 4px;font-size:14px"><b>其他备注</b>（口头承诺、待复验事项、钥匙数量等）：</p>
-    <textarea placeholder="例：开发商承诺 12月20日前完成主卧空鼓整改并通知复验；厨卫闭水试验待另行安排。"></textarea>
-    <p style="margin:10px 0 0;font-size:14px">
-      业主签字：____________　日期：__________　　开发商/工程方签字：____________　日期：__________
-    </p>
+
+    <div class="rec-sum" id="recSum"></div>
+
+    <div class="rec-note">
+      <label for="recNote">其他备注</label>
+      <textarea id="recNote" placeholder="例：开发商承诺 12月20日前完成主卧空鼓整改并通知复验；厨卫闭水试验待另行安排。"></textarea>
+    </div>
+
+    <div class="sign">
+      <div class="f"><span>业主签字</span><input type="text" id="sgOwner" placeholder=""></div>
+      <div class="f"><span>日期</span><input type="text" id="sgOwnerDate" placeholder=""></div>
+      <div class="f"><span>开发商 / 工程方签字</span><input type="text" id="sgDev" placeholder=""></div>
+      <div class="f"><span>日期</span><input type="text" id="sgDevDate" placeholder=""></div>
+    </div>
+
+    <div class="rec-tools">
+      <button class="btn sm" onclick="window.print()">打印 / 存 PDF</button>
+      <button class="btn sm" onclick="copyRecord()">复制成文字</button>
+    </div>
   </div>
+
+  <div class="okbox">
+    <b>填完记得：</b>① 双方签字；② 自己拍照留底；③ 写清整改期限和复验日期；④ 当场点一次顶部的「备份」。
+  </div>
+
+  <div class="sec-nav"><a class="btn" href="#s5" onclick="goStep(5);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s7" onclick="goStep(7);return false;">下一步：收房后 &rarr;</a></div>
 </section>
 
-<section>
-  <h2><span class="n">依据</span>政策依据（可用来讲道理）</h2>
-  <ul>
-    <li><b>《住宅项目规范》GB 55038-2025</b>（2025年5月1日起实施，强制性工程建设规范）：层高不低于 3.0m、4层以上强制加装电梯、楼板隔声标准提升并纳入竣工必检、阳台栏杆净高不低于 1.2m 等。</li>
-    <li><b>《建设工程质量管理条例》第四十条</b>：各类工程的最低保修期限；保修期自竣工验收合格之日起计算。</li>
-    <li><b>《房屋建筑工程质量保修办法》第七条</b>：最低保修期限明细；商品房屋保修期自交付使用之日起计算。</li>
-    <li><b>《最高人民法院关于审理商品房买卖合同纠纷案件适用法律若干问题的解释》第十四条</b>：面积误差 3% 的处理规则。</li>
-    <li><b>《城市房地产开发经营管理条例》</b>：项目竣工验收合格后方可交付使用。</li>
-  </ul>
-  <div class="note">
-    各地执行细则有差异（比如物业费起算日、车位权属、专项维修资金标准）。遇到争议：先找当地<b>住建局质安站</b>（质量问题）、<b>市场监管局/发改委</b>（收费问题）、<b>12345</b> 投诉；涉及重大质量问题可委托有资质的第三方检测机构出具鉴定报告。
-  </div>
-</section>
+<!-- ==================== 步骤 7 ==================== -->
+<section id="s7" data-step="7">
+  <div class="sec-h"><span class="num">步骤 7</span><h2>收房后与政策依据</h2></div>
+  <p class="sec-sub">收完房不是结束。保修期内出问题，照样找开发商。</p>
 
-<section>
-  <h2><span class="n">数据</span>你的数据存在哪</h2>
+  <h3>法定最低保修期限</h3>
+  <table>
+    <tr><th style="width:42%">部位</th><th>最低保修期限</th></tr>
+    <tr><td>地基基础工程、主体结构工程</td><td>设计文件规定的合理使用年限</td></tr>
+    <tr><td>屋面防水、有防水要求的卫生间 / 房间 / 外墙面防渗漏</td><td>5 年</td></tr>
+    <tr><td>供热与供冷系统</td><td>2 个采暖期、供冷期</td></tr>
+    <tr><td>电气管线、给排水管道、设备安装、装修工程</td><td>2 年</td></tr>
+  </table>
+  <p style="font-size:13.5px;color:var(--sub)">保修期一般自交付使用之日起算（有约定按约定）。《住宅质量保证书》里写的期限不得低于上表。</p>
+
+  <h3>你的数据存在哪</h3>
   <p>勾选进度、房号信息、问题记录<b>全部只保存在你这台设备的浏览器本地</b>，不会上传到任何服务器，别人也看不到。</p>
   <ul>
     <li>刷新页面、关掉再打开，进度都还在。</li>
@@ -395,6 +672,20 @@
   <div class="tip">
     <b>提示：</b>iPhone Safari 和微信内置浏览器不共用存储空间。用 Safari 打开并「添加到主屏幕」，体验最稳。
   </div>
+
+  <h3>政策依据（用来讲道理）</h3>
+  <ul>
+    <li><b>《住宅项目规范》GB 55038-2025</b>（2025年5月1日起实施，强制性工程建设规范）：层高不低于 3.0m、4层以上强制加装电梯、楼板隔声标准提升并纳入竣工必检、阳台栏杆净高不低于 1.2m 等。</li>
+    <li><b>《建设工程质量管理条例》第四十条</b>：各类工程的最低保修期限；保修期自竣工验收合格之日起计算。</li>
+    <li><b>《房屋建筑工程质量保修办法》第七条</b>：最低保修期限明细；商品房屋保修期自交付使用之日起计算。</li>
+    <li><b>《最高人民法院关于审理商品房买卖合同纠纷案件适用法律若干问题的解释》第十四条</b>：面积误差 3% 的处理规则。</li>
+    <li><b>《城市房地产开发经营管理条例》</b>：项目竣工验收合格后方可交付使用。</li>
+  </ul>
+  <div class="note">
+    各地执行细则有差异（比如物业费起算日、车位权属、专项维修资金标准）。遇到争议：先找当地<b>住建局质安站</b>（质量问题）、<b>市场监管局/发改委</b>（收费问题）、<b>12345</b> 投诉；涉及重大质量问题可委托有资质的第三方检测机构出具鉴定报告。
+  </div>
+
+  <div class="sec-nav"><a class="btn" href="#s6" onclick="goStep(6);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn" href="#s1" onclick="goStep(1);return false;">回到步骤 1</a></div>
 </section>
 
 <footer>
@@ -403,68 +694,258 @@
 </footer>
 
 </div>
+</main>
+</div>
 
 <script>
-  var boxes = Array.prototype.slice.call(document.querySelectorAll('.chk input[type=checkbox]'));
-  var KEY = 'xinfang_yanshou_v1';
+  var KEY = 'xinfang_yanshou_v2';
+  var STEP_KEY = KEY + '_step';
 
-  function save() {
-    var state = boxes.map(function (b) { return b.checked ? 1 : 0; });
-    try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+  var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-step]'));
+  var navItems = Array.prototype.slice.call(document.querySelectorAll('#navlist li'));
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.chk input[type=checkbox]'));
+  var metas = Array.prototype.slice.call(document.querySelectorAll('.meta input'));
+  var ta = document.getElementById('recNote');
+  var TOTAL = sections.length;
+  var cur = 1;
+
+  /* ---------- 存储读写 ---------- */
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function fetch(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+  function saveChecks() {
+    store(KEY + '_checks', JSON.stringify(boxes.map(function (b) { return b.checked ? 1 : 0; })));
   }
-  function load() {
-    try {
-      var s = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (Array.isArray(s) && s.length === boxes.length) {
-        boxes.forEach(function (b, i) { b.checked = !!s[i]; });
+  function loadChecks() {
+    var s = JSON.parse(fetch(KEY + '_checks') || 'null');
+    if (Array.isArray(s)) boxes.forEach(function (b, i) { b.checked = !!s[i]; });
+  }
+
+  /* ---------- 记录单 ---------- */
+  var recBody = document.getElementById('recBody');
+  var ROWS_KEY = KEY + '_rows';
+  var rows = [];
+
+  function blankRow() { return { loc: '', desc: '', act: '' }; }
+
+  function loadRows() {
+    var s = JSON.parse(fetch(ROWS_KEY) || 'null');
+    if (Array.isArray(s) && s.length) { rows = s; }
+    else { rows = []; for (var i = 0; i < 8; i++) rows.push(blankRow()); }
+  }
+  function saveRows() { store(ROWS_KEY, JSON.stringify(rows)); }
+
+  function autoGrow(el) {
+    el.style.height = 'auto';
+    el.style.height = Math.max(38, el.scrollHeight) + 'px';
+  }
+
+  function renderRows() {
+    recBody.innerHTML = '';
+    rows.forEach(function (r, i) {
+      var tr = document.createElement('tr');
+
+      var tdIdx = document.createElement('td');
+      tdIdx.className = 'idx';
+      var numSpan = document.createElement('span');
+      numSpan.textContent = String(i + 1);
+      tdIdx.appendChild(numSpan);
+      var delInline = document.createElement('button');
+      delInline.className = 'delbtn';
+      delInline.type = 'button';
+      delInline.innerHTML = '&#10005;';
+      delInline.title = '删除这一行';
+      delInline.onclick = function () { delRow(i); };
+      tdIdx.appendChild(delInline);
+      tr.appendChild(tdIdx);
+
+      [['loc', '位置', '例：主卧北墙'], ['desc', '问题描述', '例：空鼓约 30×40cm'], ['act', '处理 / 期限', '例：12月20日前整改']].forEach(function (f) {
+        var td = document.createElement('td');
+        td.setAttribute('data-label', f[1]);
+        var el = document.createElement('textarea');
+        el.rows = 1;
+        el.placeholder = f[2];
+        el.value = r[f[0]] || '';
+        el.addEventListener('input', function () {
+          rows[i][f[0]] = el.value;
+          autoGrow(el);
+          saveRows();
+          updateSum();
+        });
+        td.appendChild(el);
+        tr.appendChild(td);
+        setTimeout(function () { autoGrow(el); }, 0);
+      });
+
+      var tdDel = document.createElement('td');
+      tdDel.className = 'del';
+      var del = document.createElement('button');
+      del.className = 'delbtn';
+      del.type = 'button';
+      del.innerHTML = '&#10005;';
+      del.title = '删除这一行';
+      del.onclick = function () { delRow(i); };
+      tdDel.appendChild(del);
+      tr.appendChild(tdDel);
+
+      recBody.appendChild(tr);
+    });
+    updateSum();
+  }
+
+  function addRow() {
+    rows.push(blankRow());
+    saveRows();
+    renderRows();
+    var last = recBody.lastElementChild;
+    if (last) {
+      var f = last.querySelector('textarea');
+      if (f) f.focus();
+    }
+  }
+  function delRow(i) {
+    if (rows.length <= 1) { rows[0] = blankRow(); }
+    else { rows.splice(i, 1); }
+    saveRows();
+    renderRows();
+  }
+  function clearRows() {
+    if (!confirm('清空记录单所有内容？此操作无法撤销。')) return;
+    rows = []; for (var i = 0; i < 8; i++) rows.push(blankRow());
+    saveRows();
+    renderRows();
+  }
+  function updateSum() {
+    var filled = rows.filter(function (r) { return (r.loc || '').trim() || (r.desc || '').trim(); }).length;
+    var el = document.getElementById('recSum');
+    if (el) el.textContent = filled ? '已记录 ' + filled + ' 条问题' : '还没有填写内容';
+  }
+
+  function copyRecord() {
+    var lines = [];
+    rows.forEach(function (r, i) {
+      if ((r.loc || '').trim() || (r.desc || '').trim()) {
+        lines.push((i + 1) + '. ' + [r.loc, r.desc, r.act].filter(function (x) { return (x || '').trim(); }).join('｜'));
       }
-    } catch (e) {}
+    });
+    var note = ta ? ta.value.trim() : '';
+    var out = '【房屋验收问题记录】\n' + (lines.length ? lines.join('\n') : '（无记录）');
+    if (note) out += '\n\n备注：' + note;
+    var done = function () { alert('已复制到剪贴板，可直接粘贴发给开发商或物业。'); };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(out).then(done, function () { fallbackCopy(out, done); });
+    } else { fallbackCopy(out, done); }
   }
-  function render() {
+  function fallbackCopy(text, cb) {
+    var t = document.createElement('textarea');
+    t.value = text; t.style.position = 'absolute'; t.style.left = '-9999px';
+    document.body.appendChild(t); t.select();
+    try { document.execCommand('copy'); cb(); } catch (e) { alert('复制失败，请手动选中复制。'); }
+    document.body.removeChild(t);
+  }
+
+  /* ---------- 签字栏 ---------- */
+  var signIds = ['sgOwner', 'sgOwnerDate', 'sgDev', 'sgDevDate'];
+  signIds.forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.value = fetch(KEY + '_' + id) || '';
+    el.addEventListener('input', function () { store(KEY + '_' + id, el.value); });
+  });
+
+  /* ---------- 备注 ---------- */
+  function saveNote() { if (ta) store(KEY + '_note', ta.value); }
+  if (ta) {
+    ta.value = fetch(KEY + '_note') || '';
+    ta.addEventListener('input', saveNote);
+  }
+
+  /* ---------- 顶部信息 ---------- */
+  metas.forEach(function (inp, i) {
+    var k = KEY + '_m' + i;
+    inp.value = fetch(k) || '';
+    inp.addEventListener('input', function () { store(k, inp.value); });
+  });
+
+  /* ---------- 进度与导航 ---------- */
+  function renderProgress() {
     var done = boxes.filter(function (b) { return b.checked; }).length;
     var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
     document.getElementById('pct').textContent = pct + '%（' + done + '/' + boxes.length + '）';
     document.getElementById('fill').style.width = pct + '%';
-  }
-  function resetAll() {
-    if (!confirm('确定清空全部勾选和填写内容？此操作无法撤销，建议先点「备份」。')) return;
-    boxes.forEach(function (b) { b.checked = false; });
-    if (ta) ta.value = '';
-    metas.forEach(function (inp) { inp.value = ''; });
-    save(); saveNote(); render();
-  }
-  boxes.forEach(function (b) { b.addEventListener('change', function () { save(); render(); }); });
 
-  // 记录单内容也保存
-  var ta = document.querySelector('textarea');
-  var NOTE_KEY = KEY + '_note';
-  function saveNote() {
-    if (!ta) return;
-    try { localStorage.setItem(NOTE_KEY, ta.value); } catch (e) {}
-  }
-  if (ta) {
-    try { ta.value = localStorage.getItem(NOTE_KEY) || ''; } catch (e) {}
-    ta.addEventListener('input', saveNote);
-  }
-  var metas = Array.prototype.slice.call(document.querySelectorAll('.meta input'));
-  metas.forEach(function (inp, i) {
-    var MK = KEY + '_m' + i;
-    try { inp.value = localStorage.getItem(MK) || ''; } catch (e) {}
-    inp.addEventListener('input', function () {
-      try { localStorage.setItem(MK, inp.value); } catch (e) {}
+    sections.forEach(function (sec, i) {
+      var cbs = Array.prototype.slice.call(sec.querySelectorAll('.chk input[type=checkbox]'));
+      var li = navItems[i];
+      if (!li) return;
+      var cnt = li.querySelector('.cnt');
+      if (!cbs.length) { if (cnt) cnt.textContent = ''; return; }
+      var d = cbs.filter(function (b) { return b.checked; }).length;
+      if (cnt) cnt.textContent = d + '/' + cbs.length;
+      li.classList.toggle('done', d === cbs.length);
     });
-  });
+  }
 
-  // 备份：导出全部本地数据为 JSON 文件
+  function setActive(n, scroll) {
+    cur = Math.max(1, Math.min(TOTAL, n));
+    navItems.forEach(function (li, i) {
+      li.classList.toggle('active', i + 1 === cur);
+    });
+    sections.forEach(function (sec, i) {
+      var li = navItems[i];
+      if (li && i + 1 !== cur) {
+        var cbs = Array.prototype.slice.call(sec.querySelectorAll('.chk input[type=checkbox]'));
+        if (cbs.length && cbs.every(function (b) { return b.checked; })) {
+          li.classList.add('done');
+        }
+      }
+    });
+    var sec = sections[cur - 1];
+    var title = sec ? (sec.querySelector('h2') || {}).textContent || '' : '';
+    document.getElementById('msN').textContent = '步骤 ' + cur + ' / ' + TOTAL;
+    document.getElementById('msT').textContent = title;
+    var p = document.getElementById('msPrev'), nx = document.getElementById('msNext');
+    if (p) p.disabled = cur <= 1;
+    if (nx) nx.disabled = cur >= TOTAL;
+    store(STEP_KEY, String(cur));
+    if (scroll && sec) {
+      var y = sec.getBoundingClientRect().top + window.pageYOffset - 70;
+      window.scrollTo({ top: y, behavior: 'smooth' });
+    }
+  }
+  function goStep(n) { setActive(n, true); }
+
+  /* 滚动联动 */
+  var ticking = false;
+  window.addEventListener('scroll', function () {
+    if (ticking) return;
+    ticking = true;
+    window.requestAnimationFrame(function () {
+      var trigger = window.innerHeight * 0.35;
+      var found = 1;
+      sections.forEach(function (sec, i) {
+        if (sec.getBoundingClientRect().top <= trigger) found = i + 1;
+      });
+      if (found !== cur) setActive(found, false);
+      ticking = false;
+    });
+  }, { passive: true });
+
+  /* ---------- 备份 / 恢复 ---------- */
   function exportData() {
     var data = {
-      app: 'xinfang-yanshou',
-      version: 1,
+      app: 'xinfang-yanshou', version: 2,
       exportedAt: new Date().toISOString(),
       checks: boxes.map(function (b) { return b.checked ? 1 : 0; }),
+      meta: metas.map(function (inp) { return inp.value; }),
+      rows: rows,
       note: ta ? ta.value : '',
-      meta: metas.map(function (inp) { return inp.value; })
+      sign: {}
     };
+    signIds.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) data.sign[id] = el.value;
+    });
     var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -472,13 +953,10 @@
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
     a.href = url;
     a.download = '新房交付验收清单-备份-' + d.getFullYear() + pad(d.getMonth() + 1) + pad(d.getDate()) + '.json';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  // 恢复：从备份 JSON 文件导入
   function importData(ev) {
     var file = ev.target.files && ev.target.files[0];
     if (!file) return;
@@ -486,35 +964,55 @@
     reader.onload = function () {
       try {
         var data = JSON.parse(String(reader.result));
-        if (!data || data.app !== 'xinfang-yanshou') {
-          alert('这个文件不是本清单的备份文件。');
-          return;
-        }
-        if (Array.isArray(data.checks)) {
-          boxes.forEach(function (b, i) { b.checked = !!data.checks[i]; });
-        }
+        if (!data || data.app !== 'xinfang-yanshou') { alert('这个文件不是本清单的备份文件。'); return; }
+        if (Array.isArray(data.checks)) boxes.forEach(function (b, i) { b.checked = !!data.checks[i]; });
+        if (Array.isArray(data.meta)) metas.forEach(function (inp, i) { if (typeof data.meta[i] === 'string') inp.value = data.meta[i]; });
+        if (Array.isArray(data.rows) && data.rows.length) rows = data.rows;
         if (typeof data.note === 'string' && ta) ta.value = data.note;
-        if (Array.isArray(data.meta)) {
-          metas.forEach(function (inp, i) {
-            if (typeof data.meta[i] === 'string') inp.value = data.meta[i];
-          });
-        }
-        save(); saveNote();
-        metas.forEach(function (inp, i) {
-          try { localStorage.setItem(KEY + '_m' + i, inp.value); } catch (e) {}
+        if (data.sign) signIds.forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && typeof data.sign[id] === 'string') el.value = data.sign[id];
         });
-        render();
+        saveChecks(); saveRows(); saveNote();
+        metas.forEach(function (inp, i) { store(KEY + '_m' + i, inp.value); });
+        signIds.forEach(function (id) { var el = document.getElementById(id); if (el) store(KEY + '_' + id, el.value); });
+        renderRows(); renderProgress();
         alert('恢复成功。');
       } catch (err) {
         alert('备份文件解析失败，请确认文件完整。');
-      } finally {
-        ev.target.value = '';
-      }
+      } finally { ev.target.value = ''; }
     };
     reader.readAsText(file);
   }
 
-  load(); render();
+  function resetAll() {
+    if (!confirm('确定清空全部勾选、填写内容和记录单？此操作无法撤销，建议先点「备份」。')) return;
+    boxes.forEach(function (b) { b.checked = false; });
+    metas.forEach(function (inp) { inp.value = ''; });
+    signIds.forEach(function (id) { var el = document.getElementById(id); if (el) el.value = ''; });
+    if (ta) ta.value = '';
+    rows = []; for (var i = 0; i < 8; i++) rows.push(blankRow());
+    saveChecks(); saveRows(); saveNote();
+    metas.forEach(function (inp, i) { store(KEY + '_m' + i, ''); });
+    signIds.forEach(function (id) { store(KEY + '_' + id, ''); });
+    renderRows(); renderProgress();
+  }
+
+  boxes.forEach(function (b) {
+    b.addEventListener('change', function () { saveChecks(); renderProgress(); });
+  });
+
+  window.addEventListener('beforeprint', function () {
+    Array.prototype.forEach.call(document.querySelectorAll('.rec textarea'), autoGrow);
+  });
+
+  /* ---------- 初始化 ---------- */
+  loadChecks();
+  loadRows();
+  renderRows();
+  renderProgress();
+  var savedStep = parseInt(fetch(STEP_KEY) || '1', 10);
+  setActive(isNaN(savedStep) ? 1 : savedStep, false);
 </script>
 </body>
 </html>
