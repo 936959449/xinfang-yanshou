@@ -181,11 +181,15 @@ svg text { font-family: inherit; }
    ============================================================ */
 .mstep { display: none; }
 .mstep .ms-in {
-  position: sticky; top: var(--bar-h); z-index: 30;
-  background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--line);
-  padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+  background: var(--card);
+  border: 1px solid var(--line); border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  padding: 8px 10px; display: flex; align-items: center; gap: 8px;
+  transition: box-shadow .28s var(--ease), border-color .28s var(--ease);
+}
+.mstep.is-stuck .ms-in {
+  border-color: #d3d8de;
+  box-shadow: 0 10px 26px -12px rgba(16,24,40,.26), 0 2px 6px rgba(16,24,40,.06);
 }
 .mstep .ms-btn {
   border: 1px solid var(--line); background: #fff; border-radius: var(--r-sm);
@@ -199,8 +203,8 @@ svg text { font-family: inherit; }
 .mstep .ms-info { flex: 1; min-width: 0; text-align: center; }
 .mstep .ms-n { font-size: 11px; color: var(--hint); letter-spacing: .6px; }
 .mstep .ms-t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.mstep .ms-bar { height: 2px; background: var(--line); }
-.mstep .ms-bar div { height: 100%; width: 0; background: var(--ink); transition: width .5s var(--ease); }
+.mstep .ms-bar { height: 3px; background: var(--line-soft); border-radius: 3px; overflow: hidden; margin: 7px 6px 0; }
+.mstep .ms-bar div { height: 100%; width: 0; background: var(--ink); border-radius: 3px; transition: width .5s var(--ease); }
 
 /* ============================================================
    头图
@@ -559,7 +563,12 @@ html.js [data-rv].in {
    ============================================================ */
 @media (max-width: 1000px) {
   .side { display: none; }
-  .mstep { display: block; }
+  .mstep {
+    display: block; position: sticky; top: var(--bar-h); z-index: 30;
+    padding: 8px 12px 10px;
+    background: rgba(245,246,248,.9);
+    backdrop-filter: saturate(180%) blur(12px); -webkit-backdrop-filter: saturate(180%) blur(12px);
+  }
   .main { padding: 16px 14px 90px; }
   .bar .brand span { display: none; }
 }
@@ -1547,6 +1556,9 @@ html.js [data-rv].in {
   function goStep(n) { setActive(n, true); }
 
   var ticking = false;
+  var mstepEl = document.querySelector('.mstep');
+  var msIn = mstepEl ? mstepEl.querySelector('.ms-in') : null;
+  var stuck = false;
   window.addEventListener('scroll', function () {
     if (ticking) return;
     ticking = true;
@@ -1557,6 +1569,10 @@ html.js [data-rv].in {
         if (sec.getBoundingClientRect().top <= trigger) found = i + 1;
       });
       if (found !== cur) setActive(found, false);
+      if (msIn) {
+        var s = msIn.getBoundingClientRect().top <= 61;
+        if (s !== stuck) { stuck = s; mstepEl.classList.toggle('is-stuck', s); }
+      }
       ticking = false;
     });
   }, { passive: true });
