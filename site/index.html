@@ -11,551 +11,1088 @@
 <meta name="apple-mobile-web-app-title" content="验收清单">
 <meta name="description" content="新房交付当天的验收流程与防踩坑清单，按实操顺序编排，数据仅保存在本机浏览器。">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231c2026'/%3E%3Cpath d='M7 16.5l6 6L25 10' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<script>document.documentElement.className += ' js';</script>
 <style>
-  :root {
-    --bg: #f6f7f9;
-    --card: #ffffff;
-    --ink: #1c2026;
-    --sub: #5b6470;
-    --hint: #8b939e;
-    --line: #e3e6ea;
-    --line-soft: #eef0f3;
-    --accent: #c8452f;
-    --accent-soft: #fdf1ee;
-    --ok: #1d7a52;
-    --ok-soft: #eaf5f0;
-    --warn: #a9740a;
-    --warn-soft: #fdf6e7;
-    --nav-w: 268px;
-    --bar-h: 52px;
-  }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; padding: 0;
-    background: var(--bg); color: var(--ink);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
-    font-size: 15px; line-height: 1.65;
-  }
+/* ============================================================
+   设计系统
+   ============================================================ */
+:root {
+  --bg: #f5f6f8;
+  --card: #ffffff;
+  --ink: #16191e;
+  --ink-2: #2c323a;
+  --sub: #5a626d;
+  --hint: #8a919b;
+  --faint: #b4bac2;
+  --line: #e2e5e9;
+  --line-soft: #eef0f3;
 
-  /* ============ 顶栏 ============ */
-  .bar {
-    position: sticky; top: 0; z-index: 40;
-    background: var(--card); border-bottom: 1px solid var(--line);
-    height: var(--bar-h); padding: 0 16px;
-    display: flex; align-items: center; gap: 12px; font-size: 13px;
-  }
-  .bar .brand { font-weight: 600; font-size: 14px; white-space: nowrap; }
-  .bar .track { flex: 1; height: 6px; background: #eceff2; border-radius: 3px; overflow: hidden; min-width: 60px; }
-  .bar .fill { height: 100%; width: 0; background: var(--ok); transition: width .25s; }
-  .bar .pct { color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .bar button {
-    border: 1px solid var(--line); background: #fff; border-radius: 6px;
-    padding: 5px 10px; font-size: 12px; cursor: pointer; color: var(--sub);
-    white-space: nowrap; font-family: inherit;
-  }
-  .bar button:hover { border-color: #cfd4da; color: var(--ink); }
+  --accent: #c0392b;
+  --accent-soft: #fdf2f0;
+  --accent-line: #f3d5cf;
+  --ok: #17795a;
+  --ok-soft: #edf6f2;
+  --ok-line: #c9e4d8;
+  --warn: #9a6b06;
+  --warn-soft: #fdf7ea;
+  --warn-line: #f0dfb8;
+  --info: #1f5f9e;
+  --info-soft: #eef4fb;
+  --info-line: #cfe0f2;
 
-  /* ============ 布局 ============ */
-  .layout { display: flex; align-items: flex-start; }
-  .side {
-    position: sticky; top: var(--bar-h); flex: 0 0 var(--nav-w); width: var(--nav-w);
-    height: calc(100vh - var(--bar-h)); overflow-y: auto;
-    padding: 20px 14px 28px; border-right: 1px solid var(--line); background: var(--card);
-  }
-  .side .side-h {
-    font-size: 12px; color: var(--hint); letter-spacing: .5px;
-    padding: 0 8px 10px; border-bottom: 1px solid var(--line-soft); margin-bottom: 12px;
-  }
-  .navlist { list-style: none; margin: 0; padding: 0; position: relative; }
-  .navlist::before {
-    content: ""; position: absolute; left: 21px; top: 18px; bottom: 18px;
-    width: 2px; background: var(--line);
-  }
-  .navlist li { position: relative; margin: 0; }
-  .navlist a {
-    display: flex; gap: 12px; align-items: flex-start;
-    padding: 9px 8px; border-radius: 8px; text-decoration: none; color: var(--sub);
-    transition: background .15s;
-  }
-  .navlist a:hover { background: #f5f7f9; }
-  .navlist .dot {
-    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
-    background: var(--card); border: 2px solid var(--line); color: var(--hint);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 12px; font-weight: 600; z-index: 1; transition: all .2s;
-    font-variant-numeric: tabular-nums;
-  }
-  .navlist .tt { flex: 1; min-width: 0; padding-top: 2px; }
-  .navlist .tt b { display: block; font-size: 14px; font-weight: 600; color: var(--ink); line-height: 1.4; }
-  .navlist .tt span { display: block; font-size: 12px; color: var(--hint); line-height: 1.5; }
-  .navlist li.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .navlist li.done .dot::after { content: "\2713"; font-size: 14px; }
-  .navlist li.done .dot i { display: none; }
-  .navlist li.active a { background: var(--accent-soft); }
-  .navlist li.active .dot { border-color: var(--accent); background: var(--accent); color: #fff; }
-  .navlist li.active .tt b { color: var(--accent); }
-  .navlist .cnt {
-    flex: 0 0 auto; font-size: 11px; color: var(--hint);
-    font-variant-numeric: tabular-nums; padding-top: 5px;
-  }
-  .side .side-f { margin-top: 16px; padding: 10px 8px 0; border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--hint); line-height: 1.7; }
+  --nav-w: 264px;
+  --bar-h: 52px;
+  --r-sm: 6px;
+  --r: 10px;
+  --r-lg: 14px;
 
-  .main { flex: 1; min-width: 0; padding: 20px 24px 80px; }
-  .wrap { max-width: 800px; margin: 0 auto; }
+  --sh-1: 0 1px 2px rgba(16,24,40,.05);
+  --sh-2: 0 2px 8px rgba(16,24,40,.06), 0 1px 2px rgba(16,24,40,.04);
 
-  /* ============ 移动端步骤条 ============ */
-  .mstep { display: none; }
-  .mstep .ms-in {
-    position: sticky; top: var(--bar-h); z-index: 30;
-    background: var(--card); border-bottom: 1px solid var(--line);
-    padding: 8px 12px; display: flex; align-items: center; gap: 8px;
-  }
-  .mstep .ms-btn {
-    border: 1px solid var(--line); background: #fff; border-radius: 6px;
-    width: 32px; height: 32px; font-size: 15px; cursor: pointer; color: var(--sub);
-    display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  }
-  .mstep .ms-btn:disabled { opacity: .35; cursor: default; }
-  .mstep .ms-info { flex: 1; min-width: 0; text-align: center; }
-  .mstep .ms-n { font-size: 11px; color: var(--hint); letter-spacing: .5px; }
-  .mstep .ms-t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --ease-out: cubic-bezier(.16,1,.3,1);
+}
 
-  /* ============ 通用块 ============ */
-  header {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 20px 22px 16px; margin-bottom: 16px;
-  }
-  h1 { font-size: 22px; margin: 0 0 6px; letter-spacing: .5px; }
-  .lead { color: var(--sub); font-size: 14px; margin: 0; }
-  .meta { margin-top: 12px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .meta input {
-    flex: 1 1 170px; border: 1px solid var(--line); border-radius: 8px;
-    padding: 7px 10px; font-size: 14px; background: #fbfcfd; color: var(--ink);
-    font-family: inherit;
-  }
-  .meta input:focus { outline: none; border-color: #b9c0c8; background: #fff; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; padding: 0;
+  background: var(--bg); color: var(--ink);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  font-size: 15px; line-height: 1.65;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+svg text { font-family: inherit; }
 
-  section {
-    background: var(--card); border: 1px solid var(--line); border-radius: 12px;
-    padding: 18px 22px; margin-bottom: 14px; scroll-margin-top: calc(var(--bar-h) + 14px);
-  }
-  .sec-h {
-    display: flex; align-items: baseline; gap: 10px; margin: 0 0 4px;
-    padding-bottom: 10px; border-bottom: 2px solid var(--ink);
-  }
-  .sec-h .num {
-    background: var(--ink); color: #fff; font-size: 12px; font-weight: 600;
-    border-radius: 4px; padding: 2px 8px; letter-spacing: .5px; white-space: nowrap;
-  }
-  .sec-h h2 { font-size: 17px; margin: 0; }
-  .sec-sub { color: var(--sub); font-size: 13.5px; margin: 10px 0 12px; }
-  h3 { font-size: 15px; margin: 18px 0 8px; }
-  h3:first-of-type { margin-top: 6px; }
-  p { margin: 8px 0; }
-  ul { margin: 8px 0; padding-left: 20px; }
-  li { margin: 4px 0; }
+/* ============================================================
+   顶栏
+   ============================================================ */
+.bar {
+  position: sticky; top: 0; z-index: 40;
+  background: rgba(255,255,255,.92); backdrop-filter: saturate(180%) blur(12px);
+  -webkit-backdrop-filter: saturate(180%) blur(12px);
+  border-bottom: 1px solid var(--line);
+  height: var(--bar-h); padding: 0 16px;
+  display: flex; align-items: center; gap: 12px; font-size: 13px;
+}
+.bar .brand {
+  display: flex; align-items: center; gap: 8px;
+  font-weight: 600; font-size: 14px; white-space: nowrap; letter-spacing: .2px;
+}
+.bar .brand svg { width: 18px; height: 18px; flex: 0 0 auto; }
+.bar .track {
+  flex: 0 1 220px; height: 6px; background: #e9ecf0; border-radius: 3px;
+  overflow: hidden; min-width: 60px;
+}
+.bar .fill {
+  height: 100%; width: 0; border-radius: 3px;
+  background: linear-gradient(90deg, var(--ok), #2a9d76);
+  transition: width .6s var(--ease), box-shadow .3s;
+}
+.bar .spacer { flex: 1; }
+.bar .pct {
+  color: var(--sub); white-space: nowrap; font-variant-numeric: tabular-nums;
+  font-size: 12.5px;
+}
+.bar .tools { display: flex; gap: 6px; }
+.bar button {
+  border: 1px solid var(--line); background: #fff; border-radius: var(--r-sm);
+  padding: 5px 10px; font-size: 12px; cursor: pointer; color: var(--sub);
+  white-space: nowrap; font-family: inherit;
+  transition: all .15s var(--ease);
+}
+.bar button:hover { border-color: #cdd2d9; color: var(--ink); background: #fcfcfd; }
+.bar button:active { transform: translateY(1px); }
 
-  .tip {
-    background: var(--accent-soft); border-left: 3px solid var(--accent);
-    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
-  }
-  .tip b { color: var(--accent); }
-  .note {
-    background: var(--warn-soft); border-left: 3px solid var(--warn);
-    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
-  }
-  .okbox {
-    background: var(--ok-soft); border-left: 3px solid var(--ok);
-    padding: 10px 12px; border-radius: 0 6px 6px 0; margin: 10px 0; font-size: 14px;
-  }
+/* ============================================================
+   布局
+   ============================================================ */
+.layout { display: flex; align-items: flex-start; }
+.side {
+  position: sticky; top: var(--bar-h); flex: 0 0 var(--nav-w); width: var(--nav-w);
+  height: calc(100vh - var(--bar-h)); overflow-y: auto;
+  padding: 22px 14px 28px; border-right: 1px solid var(--line); background: var(--card);
+  scrollbar-width: thin;
+}
+.side .side-h {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11.5px; color: var(--hint); letter-spacing: .6px;
+  padding: 0 8px 12px; border-bottom: 1px solid var(--line-soft); margin-bottom: 14px;
+}
+.side .side-h b { color: var(--ink); font-weight: 600; font-size: 12px; }
 
-  /* 勾选项 */
-  .chk { list-style: none; padding-left: 0; margin: 8px 0; }
-  .chk li { margin: 0; border-bottom: 1px dashed var(--line); }
-  .chk li:last-child { border-bottom: none; }
-  .chk label { display: flex; align-items: flex-start; gap: 10px; padding: 9px 4px; cursor: pointer; }
-  .chk input[type=checkbox] {
-    flex: 0 0 auto; width: 18px; height: 18px; margin-top: 2px;
-    accent-color: var(--ok); cursor: pointer;
+.navlist { list-style: none; margin: 0; padding: 0; position: relative; }
+.navlist::before {
+  content: ""; position: absolute; left: 21px; top: 20px; bottom: 20px;
+  width: 2px; background: var(--line); border-radius: 1px;
+}
+.navlist::after {
+  content: ""; position: absolute; left: 21px; top: 20px; width: 2px;
+  height: calc((100% - 40px) * var(--p, 0)); background: var(--ink); border-radius: 1px;
+  transition: height .6s var(--ease);
+}
+.navlist li { position: relative; margin: 0; }
+.navlist a {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 9px 8px; border-radius: var(--r); text-decoration: none; color: var(--sub);
+  transition: background .18s var(--ease);
+}
+.navlist a:hover { background: #f6f8fa; }
+.navlist .dot {
+  flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--line); color: var(--faint);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; font-weight: 600; z-index: 1; position: relative;
+  transition: all .35s var(--ease); font-variant-numeric: tabular-nums;
+}
+.navlist .dot svg { width: 14px; height: 14px; opacity: 0; transform: scale(.4); transition: all .3s var(--ease-out); position: absolute; }
+.navlist .dot i { font-style: normal; transition: opacity .2s; }
+.navlist .tt { flex: 1; min-width: 0; padding-top: 2px; }
+.navlist .tt b { display: block; font-size: 13.5px; font-weight: 600; color: var(--ink-2); line-height: 1.45; transition: color .2s; }
+.navlist .tt span { display: block; font-size: 11.5px; color: var(--hint); line-height: 1.55; }
+.navlist .cnt {
+  flex: 0 0 auto; font-size: 11px; color: var(--faint);
+  font-variant-numeric: tabular-nums; padding-top: 5px;
+}
+.navlist li.done .dot { background: var(--ok); border-color: var(--ok); color: #fff; }
+.navlist li.done .dot i { opacity: 0; }
+.navlist li.done .dot svg { opacity: 1; transform: scale(1); }
+.navlist li.active a { background: var(--accent-soft); }
+.navlist li.active .dot {
+  border-color: var(--accent); background: var(--accent); color: #fff;
+  transform: scale(1.08); box-shadow: 0 0 0 4px rgba(192,57,43,.12);
+}
+.navlist li.active .tt b { color: var(--accent); }
+.navlist li.active .cnt { color: var(--accent); }
+
+.side .side-f {
+  margin-top: 18px; padding: 12px 10px 0; border-top: 1px solid var(--line-soft);
+  font-size: 11.5px; color: var(--hint); line-height: 1.75;
+}
+.side .side-f .row { display: flex; gap: 6px; align-items: flex-start; }
+.side .side-f .row + .row { margin-top: 6px; }
+.side .side-f svg { width: 13px; height: 13px; flex: 0 0 auto; margin-top: 3px; }
+
+.main { flex: 1; min-width: 0; padding: 24px 28px 90px; }
+.wrap { max-width: 780px; margin: 0 auto; }
+
+/* ============================================================
+   移动端步骤条
+   ============================================================ */
+.mstep { display: none; }
+.mstep .ms-in {
+  position: sticky; top: var(--bar-h); z-index: 30;
+  background: rgba(255,255,255,.94); backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+  padding: 8px 12px; display: flex; align-items: center; gap: 8px;
+}
+.mstep .ms-btn {
+  border: 1px solid var(--line); background: #fff; border-radius: var(--r-sm);
+  width: 34px; height: 34px; cursor: pointer; color: var(--sub);
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  transition: all .15s var(--ease);
+}
+.mstep .ms-btn svg { width: 16px; height: 16px; }
+.mstep .ms-btn:disabled { opacity: .3; cursor: default; }
+.mstep .ms-btn:not(:disabled):active { transform: scale(.94); }
+.mstep .ms-info { flex: 1; min-width: 0; text-align: center; }
+.mstep .ms-n { font-size: 11px; color: var(--hint); letter-spacing: .6px; }
+.mstep .ms-t { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mstep .ms-bar { height: 2px; background: var(--line); }
+.mstep .ms-bar div { height: 100%; width: 0; background: var(--ink); transition: width .5s var(--ease); }
+
+/* ============================================================
+   头图
+   ============================================================ */
+header {
+  position: relative; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 26px 26px 20px; margin-bottom: 16px; box-shadow: var(--sh-1);
+}
+header .hero-art {
+  position: absolute; right: -6px; top: 50%; transform: translateY(-50%);
+  width: 200px; height: 150px; opacity: .9; pointer-events: none;
+}
+header .eyebrow {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 11.5px; letter-spacing: 1.2px; color: var(--hint);
+  margin-bottom: 10px;
+}
+header .eyebrow span { width: 18px; height: 1px; background: var(--faint); }
+h1 { font-size: 26px; margin: 0 0 8px; letter-spacing: -.3px; line-height: 1.3; font-weight: 650; }
+.lead { color: var(--sub); font-size: 14px; margin: 0; max-width: 46ch; }
+.meta { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 8px; max-width: 560px; }
+.meta label { position: relative; flex: 1 1 160px; }
+.meta label svg {
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; color: var(--faint); pointer-events: none;
+}
+.meta input {
+  width: 100%; border: 1px solid var(--line); border-radius: var(--r);
+  padding: 8px 10px 8px 30px; font-size: 13.5px; background: #fbfcfd; color: var(--ink);
+  font-family: inherit; transition: all .18s var(--ease);
+}
+.meta input:focus { outline: none; border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(22,25,30,.06); }
+.meta input::placeholder { color: var(--faint); }
+
+/* ============================================================
+   章节
+   ============================================================ */
+section {
+  position: relative; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-lg);
+  padding: 22px 26px; margin-bottom: 16px; box-shadow: var(--sh-1);
+  scroll-margin-top: calc(var(--bar-h) + 16px);
+}
+section::after {
+  content: attr(data-num); position: absolute; top: 14px; right: 22px;
+  font-size: 68px; font-weight: 700; color: #f3f5f7; line-height: 1;
+  letter-spacing: -2px; pointer-events: none; font-variant-numeric: tabular-nums;
+}
+.sec-h { position: relative; z-index: 1; margin: 0 0 4px; }
+.sec-h .eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; letter-spacing: 1.4px; color: var(--hint);
+  margin-bottom: 7px;
+}
+.sec-h .eyebrow b {
+  color: var(--card); background: var(--ink); border-radius: 3px;
+  padding: 1px 6px; font-size: 10.5px; letter-spacing: .6px; font-weight: 600;
+}
+.sec-h h2 { font-size: 19px; margin: 0; letter-spacing: -.2px; font-weight: 650; line-height: 1.35; }
+.sec-sub { color: var(--sub); font-size: 13.5px; margin: 8px 0 0; max-width: 60ch; }
+h3 {
+  font-size: 14px; margin: 22px 0 8px; color: var(--ink-2);
+  display: flex; align-items: center; gap: 8px; font-weight: 600; letter-spacing: .2px;
+}
+h3::before { content: ""; width: 3px; height: 13px; background: var(--ink); border-radius: 2px; }
+h3:first-of-type { margin-top: 16px; }
+p { margin: 8px 0; }
+ul { margin: 8px 0; padding-left: 20px; }
+li { margin: 4px 0; }
+
+.tip, .note, .okbox {
+  padding: 11px 14px; border-radius: var(--r); margin: 12px 0; font-size: 13.5px;
+  border: 1px solid; display: flex; gap: 10px; align-items: flex-start;
+}
+.tip svg, .note svg, .okbox svg { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; }
+.tip { background: var(--accent-soft); border-color: var(--accent-line); color: #7d261c; }
+.note { background: var(--warn-soft); border-color: var(--warn-line); color: #6b4a05; }
+.okbox { background: var(--ok-soft); border-color: var(--ok-line); color: #0f5a43; }
+.tip b, .note b { color: inherit; font-weight: 650; }
+
+/* ============================================================
+   铁律卡片
+   ============================================================ */
+.rules { display: grid; gap: 10px; margin: 16px 0 4px; }
+.rule {
+  display: flex; gap: 14px; align-items: flex-start;
+  border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px;
+  background: #fcfcfd; transition: all .25s var(--ease);
+}
+.rule:hover { border-color: #d3d8de; box-shadow: var(--sh-2); transform: translateY(-1px); }
+.rule .ic {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+.rule .ic svg { width: 20px; height: 20px; }
+.rule .bd { flex: 1; min-width: 0; }
+.rule .bd b { display: block; font-size: 14.5px; font-weight: 650; margin-bottom: 3px; line-height: 1.45; }
+.rule .bd p { margin: 0; font-size: 13.5px; color: var(--sub); }
+.rule .no {
+  flex: 0 0 auto; font-size: 11px; color: var(--faint); font-weight: 600;
+  letter-spacing: .5px; padding-top: 3px;
+}
+
+/* ============================================================
+   勾选清单
+   ============================================================ */
+.chk { list-style: none; padding-left: 0; margin: 8px 0; }
+.chk li { margin: 0; border-bottom: 1px solid var(--line-soft); }
+.chk li:last-child { border-bottom: none; }
+.chk label {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 9px 6px; cursor: pointer; border-radius: var(--r-sm);
+  transition: background .15s var(--ease);
+}
+.chk label:hover { background: #f8f9fb; }
+.chk input[type=checkbox] {
+  appearance: none; -webkit-appearance: none;
+  flex: 0 0 auto; width: 19px; height: 19px; margin-top: 2px;
+  border: 1.6px solid #c9cfd6; border-radius: 5px; background: #fff;
+  cursor: pointer; position: relative;
+  transition: all .22s var(--ease);
+}
+.chk input[type=checkbox]::after {
+  content: ""; position: absolute; left: 5.5px; top: 2px;
+  width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0;
+  transform: rotate(45deg) scale(0); opacity: 0;
+  transition: transform .28s var(--ease-out), opacity .15s;
+}
+.chk input[type=checkbox]:hover { border-color: var(--ok); }
+.chk input[type=checkbox]:checked { background: var(--ok); border-color: var(--ok); }
+.chk input[type=checkbox]:checked::after { transform: rotate(45deg) scale(1); opacity: 1; }
+.chk input[type=checkbox]:active { transform: scale(.9); }
+.chk input[type=checkbox]:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.chk .txt { flex: 1; font-size: 14px; transition: color .2s; }
+.chk input:checked + .txt { color: var(--faint); text-decoration: line-through; text-decoration-color: #d5dae0; }
+.chk .why { display: block; color: var(--hint); font-size: 12.5px; margin-top: 1px; text-decoration: none; }
+.chk input:checked + .txt .why { color: #c8cdd4; }
+
+.chk.icons { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.chk.icons li { border-bottom: 1px solid var(--line-soft); }
+.chk.icons .item { display: flex; gap: 9px; align-items: flex-start; flex: 1; min-width: 0; }
+.chk.icons .item svg { width: 17px; height: 17px; flex: 0 0 auto; margin-top: 3px; color: var(--hint); transition: color .2s; }
+.chk.icons input:checked + .item svg { color: #cdd2d8; }
+.chk.icons input:checked + .item .txt { color: var(--faint); text-decoration: line-through; text-decoration-color: #d5dae0; }
+
+/* ============================================================
+   示意图
+   ============================================================ */
+.fig {
+  margin: 14px 0; border: 1px solid var(--line); border-radius: var(--r);
+  padding: 16px 16px 12px; background: #fcfcfd;
+}
+.fig svg { display: block; width: 100%; height: auto; max-width: 100%; }
+.fig figcaption {
+  font-size: 12px; color: var(--hint); margin-top: 10px;
+  text-align: center; line-height: 1.6;
+}
+.fig figcaption b { color: var(--sub); font-weight: 600; }
+
+/* 示意图动效：克制，避免中间态露白 */
+.fig .grow { transform: translateY(6px); opacity: 0; transition: transform .7s var(--ease-out), opacity .5s var(--ease); }
+.fig.in .grow { transform: none; opacity: 1; }
+.fig .grow.d1 { transition-delay: .08s; }
+.fig .grow.d2 { transition-delay: .16s; }
+.fig .grow.d3 { transition-delay: .24s; }
+.fig .draw { stroke-dasharray: 300; stroke-dashoffset: 300; transition: stroke-dashoffset 1s var(--ease-out) .3s; }
+.fig.in .draw { stroke-dashoffset: 0; }
+.fig .fade { opacity: 0; transition: opacity .6s var(--ease) .35s; }
+.fig.in .fade { opacity: 1; }
+.fig .fade.d2 { transition-delay: .5s; }
+
+/* ============================================================
+   坑位
+   ============================================================ */
+.pits { margin: 14px 0 4px; border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; }
+.pit { display: flex; border-bottom: 1px solid var(--line-soft); }
+.pit:last-child { border-bottom: none; }
+.pit .k {
+  flex: 0 0 30%; padding: 12px 14px; background: #fbfcfd;
+  border-right: 1px solid var(--line-soft);
+  font-size: 13.5px; font-weight: 600; color: var(--accent);
+  display: flex; gap: 8px; align-items: flex-start; line-height: 1.5;
+}
+.pit .k svg { width: 15px; height: 15px; flex: 0 0 auto; margin-top: 3px; }
+.pit .v { flex: 1; padding: 12px 14px; font-size: 13.5px; color: var(--sub); min-width: 0; }
+.pit .v b { color: var(--ink); font-weight: 600; }
+
+/* ============================================================
+   流程
+   ============================================================ */
+.flow { display: grid; gap: 0; margin: 16px 0 6px; }
+.fnode {
+  display: flex; gap: 14px; align-items: flex-start;
+  padding: 12px 0; border-left: 2px solid var(--line); margin-left: 15px; padding-left: 22px;
+  position: relative;
+}
+.fnode::before {
+  content: ""; position: absolute; left: -16px; top: 12px;
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--card); border: 2px solid var(--line);
+  transition: all .3s var(--ease);
+}
+.fnode .n {
+  position: absolute; left: -16px; top: 12px; width: 30px; height: 30px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12.5px; font-weight: 650; color: var(--hint); z-index: 1;
+  font-variant-numeric: tabular-nums;
+}
+.fnode.gate::before { border-color: var(--accent); background: var(--accent-soft); }
+.fnode.gate .n { color: var(--accent); }
+.fnode .bd { flex: 1; min-width: 0; }
+.fnode h4 { margin: 0 0 3px; font-size: 14.5px; font-weight: 650; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.fnode h4 svg { width: 16px; height: 16px; color: var(--hint); flex: 0 0 auto; }
+.fnode p { margin: 0; color: var(--sub); font-size: 13.5px; }
+.fnode .tag {
+  font-size: 11px; font-weight: 600; color: var(--accent);
+  background: var(--accent-soft); border: 1px solid var(--accent-line);
+  border-radius: 20px; padding: 1px 8px; letter-spacing: .3px;
+}
+.fnode .tag.info { color: var(--info); background: var(--info-soft); border-color: var(--info-line); }
+.fnode:last-child { border-left-color: transparent; }
+
+/* ============================================================
+   表格
+   ============================================================ */
+table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 13.5px; }
+th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+th { background: #f7f9fa; font-weight: 600; font-size: 13px; color: var(--ink-2); }
+
+/* ============================================================
+   章节底部导航
+   ============================================================ */
+.sec-nav {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line-soft);
+}
+.sec-nav .sp { flex: 1; }
+.btn {
+  border: 1px solid var(--line); background: #fff; border-radius: var(--r);
+  padding: 8px 15px; font-size: 13px; cursor: pointer; color: var(--sub);
+  font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 7px;
+  transition: all .2s var(--ease); font-weight: 500;
+}
+.btn svg { width: 14px; height: 14px; transition: transform .25s var(--ease); }
+.btn:hover { border-color: #cdd2d9; color: var(--ink); box-shadow: var(--sh-1); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
+.btn.primary:hover { background: #2a3038; color: #fff; box-shadow: var(--sh-2); }
+.btn.primary:hover svg { transform: translateX(3px); }
+.btn.sm { padding: 5px 11px; font-size: 12.5px; }
+
+/* ============================================================
+   记录单
+   ============================================================ */
+.rec { border: 1px solid var(--line); border-radius: var(--r); padding: 14px; margin-top: 14px; background: #fcfcfd; }
+.rec-head { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.rec-head .hint { font-size: 12.5px; color: var(--hint); flex: 1; min-width: 160px; }
+.rec table { margin: 0; table-layout: fixed; background: #fff; }
+.rec th, .rec td { padding: 0; }
+.rec th { padding: 9px 12px; font-size: 12.5px; }
+.rec td { border-top: none; }
+.rec tr:first-child td { border-top: 1px solid var(--line); }
+.rec td.idx {
+  width: 46px; text-align: center; color: var(--faint); font-size: 12.5px;
+  font-variant-numeric: tabular-nums; vertical-align: middle; background: #fbfcfd;
+}
+.rec td.del { width: 40px; text-align: center; vertical-align: middle; }
+.rec textarea, .rec input[type=text] {
+  width: 100%; border: none; background: transparent; resize: none; overflow: hidden;
+  padding: 10px 12px; font-family: inherit; font-size: 13.5px; line-height: 1.6;
+  color: var(--ink); display: block; min-height: 40px;
+  transition: background .15s;
+}
+.rec textarea:focus, .rec input[type=text]:focus { outline: 2px solid var(--info); outline-offset: -2px; background: #fafcfe; }
+.rec textarea::placeholder, .rec input::placeholder { color: #c9cfd6; }
+.rec .delbtn {
+  border: none; background: transparent; color: var(--faint); cursor: pointer;
+  font-size: 15px; line-height: 1; padding: 6px; border-radius: 5px;
+  transition: all .15s var(--ease);
+}
+.rec .delbtn:hover { color: var(--accent); background: var(--accent-soft); }
+.rec-tools { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+.sign { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; margin-top: 16px; }
+.sign .f { display: flex; align-items: center; gap: 10px; font-size: 13.5px; }
+.sign .f span { color: var(--sub); white-space: nowrap; }
+.sign .f input {
+  flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--line);
+  padding: 7px 4px; font-family: inherit; font-size: 13.5px; color: var(--ink); background: transparent;
+  transition: border-color .2s;
+}
+.sign .f input:focus { outline: none; border-bottom-color: var(--ink); }
+.rec-note { margin-top: 16px; }
+.rec-note label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 7px; color: var(--ink-2); }
+.rec-note textarea {
+  width: 100%; min-height: 82px; border: 1px solid var(--line); border-radius: var(--r-sm);
+  padding: 9px 11px; font-family: inherit; font-size: 13.5px; resize: vertical; color: var(--ink);
+  line-height: 1.6; background: #fff; transition: border-color .2s, box-shadow .2s;
+}
+.rec-note textarea:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 3px rgba(22,25,30,.06); }
+.rec-sum { font-size: 12.5px; color: var(--hint); margin-top: 10px; }
+
+/* ============================================================
+   数据卡片与法规
+   ============================================================ */
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+.fact {
+  border: 1px solid var(--line); border-radius: var(--r); padding: 14px;
+  background: #fcfcfd; transition: all .25s var(--ease);
+}
+.fact:hover { border-color: #d3d8de; box-shadow: var(--sh-2); transform: translateY(-1px); }
+.fact .v {
+  font-size: 22px; font-weight: 700; letter-spacing: -.5px; line-height: 1.2;
+  font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.fact .v small { font-size: 12.5px; font-weight: 600; color: var(--sub); letter-spacing: 0; margin-left: 2px; }
+.fact .k { font-size: 12.5px; color: var(--sub); margin-top: 5px; line-height: 1.5; }
+.fact.hl .v { color: var(--accent); }
+
+.lawlist { list-style: none; padding: 0; margin: 10px 0; }
+.lawlist li {
+  display: flex; gap: 10px; align-items: flex-start; padding: 8px 0;
+  border-bottom: 1px solid var(--line-soft); font-size: 13.5px; color: var(--sub);
+}
+.lawlist li:last-child { border-bottom: none; }
+.lawlist li b { color: var(--ink); font-weight: 600; }
+.lawlist .tag {
+  flex: 0 0 auto; font-size: 10.5px; font-weight: 600; color: var(--info);
+  background: var(--info-soft); border: 1px solid var(--info-line);
+  border-radius: 4px; padding: 1px 6px; margin-top: 2px; letter-spacing: .3px;
+  font-variant-numeric: tabular-nums;
+}
+
+footer { color: var(--hint); font-size: 12px; text-align: center; margin-top: 30px; line-height: 1.9; }
+
+/* ============================================================
+   滚动渐入
+   ============================================================ */
+html.js [data-rv] { opacity: 0; transform: translateY(16px); }
+html.js [data-rv].in {
+  opacity: 1; transform: none;
+  transition: opacity .7s var(--ease), transform .7s var(--ease-out);
+  transition-delay: var(--d, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  html.js [data-rv] { opacity: 1 !important; transform: none !important; transition: none !important; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+  .fig .grow, .fig .draw, .fig .fade { transform: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+}
+
+/* ============================================================
+   响应式
+   ============================================================ */
+@media (max-width: 1000px) {
+  .side { display: none; }
+  .mstep { display: block; }
+  .main { padding: 16px 14px 90px; }
+  .bar .brand span { display: none; }
+}
+@media (max-width: 720px) {
+  section { padding: 18px 16px; }
+  header { padding: 20px 18px 16px; }
+  header .hero-art { display: none; }
+  h1 { font-size: 22px; }
+  section::after { font-size: 52px; right: 16px; top: 12px; }
+  .chk.icons { grid-template-columns: 1fr; }
+  .pit { flex-direction: column; }
+  .pit .k { flex: none; border-right: none; border-bottom: 1px solid var(--line-soft); padding: 10px 14px; }
+  .pit .v { padding: 10px 14px; }
+  .sign { grid-template-columns: 1fr; }
+  .lead { max-width: none; }
+  .rec { padding: 11px; }
+  .rec table, .rec tbody, .rec tr, .rec td { display: block; width: 100%; }
+  .rec thead { display: none; }
+  .rec tr {
+    border: 1px solid var(--line); border-radius: var(--r); margin-bottom: 10px;
+    overflow: hidden; background: #fff;
   }
-  .chk .txt { flex: 1; }
-  .chk input:checked + .txt { color: #9aa2ac; text-decoration: line-through; }
-  .chk .why { display: block; color: var(--sub); font-size: 13px; margin-top: 2px; text-decoration: none; }
-  .chk input:checked + .txt .why { color: #b9bfc6; }
-
-  /* 流程步骤 */
-  .step { border-left: 2px solid var(--line); margin: 0 0 0 9px; padding: 0 0 16px 18px; position: relative; }
-  .step:last-child { border-left-color: transparent; padding-bottom: 0; }
-  .step::before {
-    content: ""; position: absolute; left: -8px; top: 3px;
-    width: 14px; height: 14px; border-radius: 50%;
-    background: var(--card); border: 3px solid var(--ink);
-  }
-  .step h4 { margin: 0 0 4px; font-size: 15px; }
-  .step p { margin: 4px 0; color: var(--sub); font-size: 14px; }
-
-  table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 14px; }
-  th, td { border: 1px solid var(--line); padding: 8px 10px; text-align: left; vertical-align: top; }
-  th { background: #f4f6f8; font-weight: 600; }
-  td.fix { white-space: nowrap; font-weight: 600; }
-
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 22px; }
-
-  /* 章节底部导航 */
-  .sec-nav {
-    display: flex; justify-content: space-between; align-items: center; gap: 10px;
-    margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--line-soft);
-  }
-  .sec-nav .sp { flex: 1; }
-  .btn {
-    border: 1px solid var(--line); background: #fff; border-radius: 8px;
-    padding: 8px 14px; font-size: 13.5px; cursor: pointer; color: var(--sub);
-    font-family: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
-  }
-  .btn:hover { border-color: #cfd4da; color: var(--ink); }
-  .btn.primary { background: var(--ink); border-color: var(--ink); color: #fff; }
-  .btn.primary:hover { background: #2f353d; color: #fff; }
-  .btn.sm { padding: 5px 10px; font-size: 12.5px; }
-
-  /* ============ 问题记录单 ============ */
-  .rec { border: 1px solid var(--line); border-radius: 8px; padding: 12px; margin-top: 10px; }
-  .rec-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; flex-wrap: wrap; }
-  .rec-head .hint { font-size: 13px; color: var(--sub); flex: 1; min-width: 180px; }
-  .rec table { margin: 0; table-layout: fixed; }
-  .rec th, .rec td { padding: 0; }
-  .rec th { padding: 8px 10px; }
-  .rec td { border-top: none; }
-  .rec tr:first-child td { border-top: 1px solid var(--line); }
+  .rec tr:first-child td { border-top: none; }
+  .rec td { border: none !important; border-bottom: 1px solid var(--line-soft) !important; }
   .rec td.idx {
-    width: 44px; text-align: center; color: var(--hint); font-size: 13px;
-    font-variant-numeric: tabular-nums; vertical-align: middle; background: #fbfcfd;
+    width: 100%; text-align: left; padding: 8px 12px; background: #f7f9fa;
+    font-weight: 600; color: var(--sub); display: flex; justify-content: space-between; align-items: center;
   }
-  .rec td.del { width: 40px; text-align: center; vertical-align: middle; }
-  .rec textarea, .rec input[type=text] {
-    width: 100%; border: none; background: transparent; resize: none; overflow: hidden;
-    padding: 9px 10px; font-family: inherit; font-size: 14px; line-height: 1.6;
-    color: var(--ink); display: block; min-height: 38px;
+  .rec td.idx .delbtn { padding: 2px 6px; }
+  .rec td.del { display: none; }
+  .rec td[data-label]::before {
+    content: attr(data-label); display: block; font-size: 11px; color: var(--hint);
+    padding: 7px 12px 0; letter-spacing: .3px;
   }
-  .rec textarea:focus, .rec input[type=text]:focus { outline: 2px solid #d7dce2; outline-offset: -2px; background: #fcfdfe; }
-  .rec textarea::placeholder, .rec input::placeholder { color: #c3c9d0; }
-  .rec .delbtn {
-    border: none; background: transparent; color: #c3c9d0; cursor: pointer;
-    font-size: 16px; line-height: 1; padding: 6px; border-radius: 4px;
-  }
-  .rec .delbtn:hover { color: var(--accent); background: var(--accent-soft); }
-  .rec-tools { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
-  .sign { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; margin-top: 14px; }
-  .sign .f { display: flex; align-items: center; gap: 8px; font-size: 14px; }
-  .sign .f span { color: var(--sub); white-space: nowrap; }
-  .sign .f input {
-    flex: 1; min-width: 0; border: none; border-bottom: 1px solid var(--line);
-    padding: 6px 4px; font-family: inherit; font-size: 14px; color: var(--ink); background: transparent;
-  }
-  .sign .f input:focus { outline: none; border-bottom-color: var(--ink); }
-  .rec-note { margin-top: 14px; }
-  .rec-note label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
-  .rec-note textarea {
-    width: 100%; min-height: 84px; border: 1px solid var(--line); border-radius: 6px;
-    padding: 8px 10px; font-family: inherit; font-size: 14px; resize: vertical; color: var(--ink);
-    line-height: 1.6;
-  }
-  .rec-note textarea:focus { outline: none; border-color: #b9c0c8; }
-  .rec-sum { font-size: 13px; color: var(--sub); margin-top: 10px; }
+  .rec td[data-label] textarea, .rec td[data-label] input { padding-top: 4px; }
+}
+@media (max-width: 420px) {
+  .bar { gap: 6px; padding: 0 10px; }
+  .bar button { padding: 5px 7px; }
+  .bar .track { display: none; }
+  .bar .spacer { display: none; }
+  .bar .tools { margin-left: auto; gap: 5px; }
+  .btn { padding: 8px 12px; }
+}
 
-  footer { color: var(--hint); font-size: 12.5px; text-align: center; margin-top: 26px; line-height: 1.8; }
-
-  /* ============ 响应式 ============ */
-  @media (max-width: 1000px) {
-    .side { display: none; }
-    .mstep { display: block; }
-    .main { padding: 14px 12px 80px; }
-    .bar .brand { display: none; }
-  }
-  @media (max-width: 720px) {
-    .grid2 { grid-template-columns: 1fr; }
-    section { padding: 16px 14px; }
-    header { padding: 18px 16px 14px; }
-    h1 { font-size: 20px; }
-    .sec-h { flex-wrap: wrap; gap: 6px 10px; }
-    .sign { grid-template-columns: 1fr; }
-    /* 记录单改卡片式 */
-    .rec table, .rec tbody, .rec tr, .rec td { display: block; width: 100%; }
-    .rec thead { display: none; }
-    .rec { padding: 10px; }
-    .rec tr {
-      border: 1px solid var(--line); border-radius: 8px; margin-bottom: 10px;
-      overflow: hidden; background: #fff;
-    }
-    .rec tr:first-child td { border-top: none; }
-    .rec td { border: none !important; border-bottom: 1px solid var(--line-soft) !important; }
-    .rec td.idx {
-      width: 100%; text-align: left; padding: 7px 10px; background: #f7f9fa;
-      font-weight: 600; color: var(--sub); display: flex; justify-content: space-between; align-items: center;
-    }
-    .rec td.idx .delbtn { padding: 2px 6px; }
-    .rec td.del { display: none; }
-    .rec td[data-label]::before {
-      content: attr(data-label); display: block; font-size: 11.5px; color: var(--hint);
-      padding: 6px 10px 0;
-    }
-    .rec td[data-label] textarea, .rec td[data-label] input { padding-top: 4px; }
-  }
-  @media (max-width: 420px) {
-    .bar { gap: 8px; padding: 0 10px; }
-    .bar button { padding: 5px 8px; }
-  }
-
-  /* ============ 打印 ============ */
-  @media print {
-    body { background: #fff; font-size: 12px; }
-    .bar, .side, .mstep, .sec-nav, .rec-tools, .rec .delbtn, .rec td.del { display: none !important; }
-    .layout { display: block; }
-    .main { padding: 0; }
-    .wrap { max-width: 100%; }
-    section, header { break-inside: avoid; border-color: #ccc; }
-    .rec td.del { display: none; }
-    .rec textarea, .rec input { resize: none; }
-    .chk input:checked + .txt { color: #000; text-decoration: none; }
-  }
+/* ============================================================
+   打印
+   ============================================================ */
+@media print {
+  body { background: #fff; font-size: 12px; }
+  .bar, .side, .mstep, .sec-nav, .rec-tools, .rec .delbtn, .rec td.del, header .hero-art, section::after { display: none !important; }
+  .layout { display: block; }
+  .main { padding: 0; }
+  .wrap { max-width: 100%; }
+  section, header { break-inside: avoid; border-color: #ccc; box-shadow: none; }
+  html.js [data-rv] { opacity: 1 !important; transform: none !important; }
+  .fig .grow, .fig .draw, .fig .fade { transform: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; }
+  .chk input:checked + .txt { color: #000; text-decoration: none; }
+  .rule, .fact, .pit { break-inside: avoid; }
+}
 </style>
 </head>
 <body>
 
+<!-- ============================================================
+     图标精灵（1.6px 描边 · 24 网格）
+     ============================================================ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9v11h13V9"/><path d="M9.5 20v-5.5h5V20"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8.5 13h7M8.5 16.5h4.5"/></symbol>
+  <symbol id="i-docs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3h9l4 4v11a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M17 3v4h4"/><path d="M4.5 7.5V19a2 2 0 0 0 2 2h9"/><path d="M10.5 12h5M10.5 15.5h3.5"/></symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4.5L16 4.5a2.1 2.1 0 0 1 3 3L8 18.5 4 20z"/><path d="M14.5 6l3 3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.6-3.1 8.3-7.5 9.5C7.6 20.3 4.5 16.6 4.5 12V6L12 3z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3.5l9 15.5H3l9-15.5z"/><path d="M12 9.5v4.5"/><circle cx="12" cy="16.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".9" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.5l3.5 2"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4.5" y="10.5" width="15" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.2"/></symbol>
+  <symbol id="i-id" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="2"/><path d="M5.5 16c.6-1.7 1.7-2.5 3-2.5s2.4.8 3 2.5"/><path d="M14.5 10h4M14.5 13h4M14.5 16h2.5"/></symbol>
+  <symbol id="i-contract" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h8l5 5v12a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M8.5 11h7M8.5 14h7M8.5 17h4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5.5 3h13v18l-2.2-1.6-2.1 1.6-2.2-1.6-2.2 1.6-2.1-1.6-2.2 1.6V3z"/><path d="M8.5 8h7M8.5 11.5h7M8.5 15h4"/></symbol>
+  <symbol id="i-card" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2"/><path d="M3 10h18"/><path d="M6.5 14.5h4"/></symbol>
+  <symbol id="i-ruler" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="8.5" width="19" height="7" rx="1.2"/><path d="M6.5 8.5v3M10.5 8.5v2M14.5 8.5v3M18.5 8.5v2"/></symbol>
+  <symbol id="i-hammer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13.5 9.5L4 19v1.5h1.5L15 11"/><path d="M12.5 8.5l3 3 5-5-3-3-5 5z"/></symbol>
+  <symbol id="i-level" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="9" width="19" height="6" rx="1.2"/><rect x="9" y="10.5" width="6" height="3" rx="1.5"/><path d="M12 10.5v3"/></symbol>
+  <symbol id="i-plug" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="17" height="17" rx="3.5"/><path d="M9 9.5v3M15 9.5v3"/><circle cx="12" cy="16.5" r="1.1"/></symbol>
+  <symbol id="i-torch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 9.5h7v5h-7z"/><path d="M10.5 9.5l9-3.5v12l-9-3.5z"/><path d="M21.5 10.5v3"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5h4v3l1.5 2v13a1.5 1.5 0 0 1-1.5 1.5h-4A1.5 1.5 0 0 1 8.5 20.5v-13L10 5.5z"/><path d="M8.5 13h7"/></symbol>
+  <symbol id="i-drop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.4 6 10.5a6 6 0 0 1-12 0C6 9.4 12 3 12 3z"/></symbol>
+  <symbol id="i-glove" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 21v-6.5l-2.3-2.9a1.8 1.8 0 0 1 2.7-2.3L9.5 12V5a1.5 1.5 0 0 1 3 0v5.5"/><path d="M12.5 10.5V4a1.5 1.5 0 0 1 3 0v6.5"/><path d="M15.5 10.5V6a1.5 1.5 0 0 1 3 0v9c0 3.5-2 6-6 6z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.5l1.8 1.8L9 5"/><path d="M12.5 6.5h7.5"/><path d="M4 13l1.8 1.8L9 11.5"/><path d="M12.5 13h7.5"/><path d="M4 19.5l1.8 1.8L9 18"/><path d="M12.5 19.5h7.5"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 11.5V4.5a1 1 0 0 1 1-1h7l8.5 8.5a1.5 1.5 0 0 1 0 2.1l-6 6a1.5 1.5 0 0 1-2.1 0L3.5 11.5z"/><circle cx="8" cy="8" r="1.3"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/><path d="M8 10.5l2 2 3.5-4"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15.5" r="4"/><path d="M11 12.5L20 3.5"/><path d="M16.5 7l2.5 2.5M13.5 10l2 2"/></symbol>
+  <symbol id="i-money" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.8"/><path d="M6.5 9.5v5M17.5 9.5v5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="9.5" cy="8" r="3.5"/><path d="M3.5 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M16 11.5l2 2 4-4.5"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8h3.2l1.5-2.5h7.6L17 8h3.5v10.5a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V8z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+  <symbol id="i-sign" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 16c2-4.5 3.5-6.5 5-6.5s1.5 5.5 3.5 5.5 3-4.5 5-4.5 1.8 2.5 3.5 2.5"/><path d="M4 20.5h16"/></symbol>
+  <symbol id="i-arrow-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-arrow-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-arrow-u" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V4a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v17"/><path d="M15 9h4a1 1 0 0 1 1 1v11"/><path d="M2.5 21h19"/><path d="M7.5 7h4M7.5 11h4M7.5 15h4"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 9.5h17"/><path d="M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-phone-call" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6.5 6.5l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7 2 2 0 0 1 6 3.5z"/></symbol>
+</svg>
+
+<!-- ============================================================
+     顶栏
+     ============================================================ -->
 <div class="bar">
-  <span class="brand">新房交付验收清单</span>
+  <span class="brand"><svg><use href="#i-home"/></svg><span>新房交付验收清单</span></span>
   <span class="pct" id="pct">0%</span>
   <div class="track"><div class="fill" id="fill"></div></div>
-  <button onclick="exportData()" title="把勾选进度和记录导出成文件">备份</button>
-  <button onclick="document.getElementById('importFile').click()" title="从备份文件恢复">恢复</button>
-  <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
-  <button onclick="window.print()">打印</button>
-  <button onclick="resetAll()">重置</button>
+  <span class="spacer"></span>
+  <div class="tools">
+    <button onclick="exportData()" title="把勾选进度和记录导出成文件">备份</button>
+    <button onclick="document.getElementById('importFile').click()" title="从备份文件恢复">恢复</button>
+    <input type="file" id="importFile" accept=".json,application/json" style="display:none" onchange="importData(event)">
+    <button onclick="window.print()">打印</button>
+    <button onclick="resetAll()">重置</button>
+  </div>
 </div>
 
 <div class="mstep">
   <div class="ms-in">
-    <button class="ms-btn" id="msPrev" onclick="goStep(cur - 1)" aria-label="上一步">&#8249;</button>
+    <button class="ms-btn" id="msPrev" onclick="goStep(cur - 1)" aria-label="上一步"><svg><use href="#i-arrow-l"/></svg></button>
     <div class="ms-info">
-      <div class="ms-n" id="msN">步骤 1 / 7</div>
+      <div class="ms-n" id="msN">STEP 1 / 7</div>
       <div class="ms-t" id="msT">三条铁律</div>
     </div>
-    <button class="ms-btn" id="msNext" onclick="goStep(cur + 1)" aria-label="下一步">&#8250;</button>
+    <button class="ms-btn" id="msNext" onclick="goStep(cur + 1)" aria-label="下一步"><svg><use href="#i-arrow-r"/></svg></button>
   </div>
+  <div class="ms-bar"><div id="msBar"></div></div>
 </div>
 
 <div class="layout">
 
+<!-- ============================================================
+     侧边向导
+     ============================================================ -->
 <nav class="side" aria-label="步骤导航">
-  <div class="side-h">按顺序走 · 共 7 步</div>
+  <div class="side-h"><span>交付验收向导</span><b>7 步</b></div>
   <ol class="navlist" id="navlist">
-    <li data-s="1"><a href="#s1"><span class="dot"><i>1</i></span><span class="tt"><b>三条铁律</b><span>先看，心里有数</span></span><span class="cnt"></span></a></li>
-    <li data-s="2"><a href="#s2"><span class="dot"><i>2</i></span><span class="tt"><b>去之前带上这些</b><span>出发前清点</span></span><span class="cnt"></span></a></li>
-    <li data-s="3"><a href="#s3"><span class="dot"><i>3</i></span><span class="tt"><b>开始前必看避坑</b><span>10 个高频坑位</span></span><span class="cnt"></span></a></li>
-    <li data-s="4"><a href="#s4"><span class="dot"><i>4</i></span><span class="tt"><b>交付当天流程</b><span>现场 8 步走</span></span><span class="cnt"></span></a></li>
-    <li data-s="5"><a href="#s5"><span class="dot"><i>5</i></span><span class="tt"><b>逐项验收清单</b><span>验房时逐条勾</span></span><span class="cnt"></span></a></li>
-    <li data-s="6"><a href="#s6"><span class="dot"><i>6</i></span><span class="tt"><b>问题记录单</b><span>现场填写、双方签字</span></span><span class="cnt"></span></a></li>
-    <li data-s="7"><a href="#s7"><span class="dot"><i>7</i></span><span class="tt"><b>收房后与政策依据</b><span>保修期、维权渠道</span></span><span class="cnt"></span></a></li>
+    <li data-s="1"><a href="#s1"><span class="dot"><i>1</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>三条铁律</b><span>先看，心里有数</span></span><span class="cnt"></span></a></li>
+    <li data-s="2"><a href="#s2"><span class="dot"><i>2</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>去之前带上这些</b><span>出发前清点</span></span><span class="cnt"></span></a></li>
+    <li data-s="3"><a href="#s3"><span class="dot"><i>3</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>开始前必看避坑</b><span>10 个高频坑位</span></span><span class="cnt"></span></a></li>
+    <li data-s="4"><a href="#s4"><span class="dot"><i>4</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>交付当天流程</b><span>现场 8 步走</span></span><span class="cnt"></span></a></li>
+    <li data-s="5"><a href="#s5"><span class="dot"><i>5</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>逐项验收清单</b><span>验房时逐条勾</span></span><span class="cnt"></span></a></li>
+    <li data-s="6"><a href="#s6"><span class="dot"><i>6</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>问题记录单</b><span>现场填写、双方签字</span></span><span class="cnt"></span></a></li>
+    <li data-s="7"><a href="#s7"><span class="dot"><i>7</i><svg><use href="#i-check"/></svg></span><span class="tt"><b>收房后与政策依据</b><span>保修期、维权渠道</span></span><span class="cnt"></span></a></li>
   </ol>
   <div class="side-f">
-    勾选和填写的内容只存在这台设备的浏览器里，不上传服务器。<br>
-    收房前后各点一次「备份」。
+    <div class="row"><svg><use href="#i-lock"/></svg><span>勾选和填写的内容只存在这台设备的浏览器里，不上传服务器。</span></div>
+    <div class="row"><svg><use href="#i-doc"/></svg><span>收房前后各点一次「备份」。</span></div>
   </div>
 </nav>
 
 <main class="main">
 <div class="wrap">
 
-<header>
+<!-- ============================================================
+     头图
+     ============================================================ -->
+<header data-rv>
+  <svg class="hero-art" viewBox="0 0 200 150" fill="none" aria-hidden="true">
+    <path d="M14 132h172" stroke="#e2e5e9" stroke-width="1.5" stroke-linecap="round"/>
+    <path d="M46 132V68l54-38 54 38v64" stroke="#c9cfd6" stroke-width="1.5" stroke-linejoin="round"/>
+    <path d="M34 74l66-46 66 46" stroke="#c9cfd6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="62" y="84" width="22" height="22" rx="2.5" stroke="#d5dae0" stroke-width="1.4"/>
+    <rect x="116" y="84" width="22" height="22" rx="2.5" stroke="#d5dae0" stroke-width="1.4"/>
+    <path d="M92 132v-26h16v26" stroke="#c9cfd6" stroke-width="1.5" stroke-linejoin="round"/>
+    <circle cx="154" cy="44" r="17" fill="#fdf2f0" stroke="#f3d5cf" stroke-width="1.4"/>
+    <path d="M146.5 44.5l5 5 10-11" stroke="#c0392b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>
+  <div class="eyebrow"><span></span>交付当天实操手册</div>
   <h1>新房交付验收清单</h1>
-  <p class="lead">按实操先后顺序编排：先懂规则 → 备齐东西 → 避开坑 → 现场流程 → 逐项验 → 记录签字 → 收房后。手机上可勾选、可填写，也能打印。</p>
+  <p class="lead">从出发前清点到收房后保修，按实际发生的顺序走完 7 步。</p>
   <div class="meta">
-    <input placeholder="楼盘 / 房号">
-    <input placeholder="交付日期">
-    <input placeholder="陪同工程师 / 电话">
+    <label><svg><use href="#i-building"/></svg><input placeholder="楼盘 / 房号"></label>
+    <label><svg><use href="#i-cal"/></svg><input placeholder="交付日期"></label>
+    <label><svg><use href="#i-phone-call"/></svg><input placeholder="陪同工程师 / 电话"></label>
   </div>
 </header>
 
-<!-- ==================== 步骤 1 ==================== -->
-<section id="s1" data-step="1">
-  <div class="sec-h"><span class="num">步骤 1</span><h2>三条铁律：先看，心里有数</h2></div>
-  <p class="sec-sub">出发前花两分钟看完这三条。整个验收过程的所有判断都基于它们。</p>
-
-  <div class="tip">
-    <b>1. 先看文件，再看房，最后才签字。</b>《竣工验收备案表》没拿到手之前，不要签任何“交付确认”“钥匙签收”类文件，也不要交物业费。
+<!-- ============================================================
+     STEP 1 · 三条铁律
+     ============================================================ -->
+<section id="s1" data-step="1" data-num="01" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 1</b>先看，心里有数</div>
+    <h2>三条铁律</h2>
   </div>
-  <div class="tip">
-    <b>2. 所有问题必须落到纸上。</b>口头承诺“会修”一律不算。写进《房屋验收记录》/《质量整改单》，双方签字，写明整改期限和复验时间。
-  </div>
-  <div class="tip">
-    <b>3. 拒收要有正当理由，并且留证据。</b>合同一般约定“收到交付通知后 30 日内办理收房，逾期视为已交付”。发现问题当天就书面提出并拍照留证，否则容易被认定为无正当理由拒收，物业费和保修期照样起算。
-  </div>
+  <p class="sec-sub">整个验收过程的所有判断都基于这三条。</p>
 
-  <div class="sec-nav"><a class="btn" href="#s1" onclick="goStep(1);return false;">回到顶部</a><span class="sp"></span><a class="btn primary" href="#s2" onclick="goStep(2);return false;">下一步：去之前带上这些 &rarr;</a></div>
-</section>
-
-<!-- ==================== 步骤 2 ==================== -->
-<section id="s2" data-step="2">
-  <div class="sec-h"><span class="num">步骤 2</span><h2>去之前带上这些</h2></div>
-  <p class="sec-sub">出发前一晚对着勾一遍，缺的东西当天补不上。</p>
-
-  <h3>证件材料</h3>
-  <ul class="chk">
-    <li><label><input type="checkbox"><span class="txt">身份证原件<span class="why">委托他人代办需公证委托书</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">购房合同<span class="why">核对面积、交付标准、违约条款</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">全部房款发票 / 收据</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">契税、维修资金缴纳凭证</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">银行卡<span class="why">部分项目现场要补面积差价</span></span></label></li>
-  </ul>
-
-  <h3>验房工具</h3>
-  <ul class="chk">
-    <li><label><input type="checkbox"><span class="txt">卷尺 / 激光测距仪<span class="why">测层高、开间、进深</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">空鼓锤<span class="why">验墙地面空鼓，最容易漏的工具</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">2 米靠尺 + 塞尺<span class="why">墙面垂直度、地面平整度</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">水平尺<span class="why">窗台、地面排水坡度</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">相位检测仪<span class="why">测插座接线是否正确、漏保是否动作</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">强光手电<span class="why">照墙角、顶板找渗漏痕迹</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">手机 + 充电宝<span class="why">拍照录像是主力，存证全靠它</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">纸笔 + 标签贴<span class="why">标记问题位置，免得回头找不到</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">空塑料瓶或乒乓球<span class="why">测地漏通畅、地面排水坡度</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">纸巾<span class="why">按墙面看有无返潮、渗水</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">一次性手套、口罩、鞋套</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">本清单<span class="why">手机上打开，或打印出来</span></span></label></li>
-  </ul>
-
-  <div class="note">
-    <b>没工具也能验，但会漏。</b>空鼓、插座接线、平整度这三项靠肉眼基本查不出来。花 300–600 元请第三方验房师是性价比最高的选择。
-  </div>
-
-  <div class="sec-nav"><a class="btn" href="#s1" onclick="goStep(1);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s3" onclick="goStep(3);return false;">下一步：必看避坑 &rarr;</a></div>
-</section>
-
-<!-- ==================== 步骤 3 ==================== -->
-<section id="s3" data-step="3">
-  <div class="sec-h"><span class="num">步骤 3</span><h2>开始前必看避坑</h2></div>
-  <p class="sec-sub">这 10 个是收房现场最高频的套路。提前知道，就不会当场被绕进去。</p>
-
-  <table>
-    <tr><th style="width:22%">坑</th><th>怎么躲</th></tr>
-    <tr><td class="fix">“先签字才能看房”</td><td>明确拒绝。签字顺序是：文件齐全 → 验房 → 记录问题 → 签字。任何让你先签字、先交钱再看房的流程都属套路，可投诉至当地住建局/12345。</td></tr>
-    <tr><td class="fix">面积“差不离”</td><td>拿《实测面积测绘报告》逐项核建筑面积、套内面积、公摊面积。合同有约定按约定；无约定时按司法解释：误差 ≤3% 据实结算；&gt;3% 你有权退房并要回已付款及利息；不退房时，超出 3% 部分的多付房款由开发商承担，少于 3% 的超出部分双倍返还。</td></tr>
-    <tr><td class="fix">保修期被缩短</td><td>法定最低：<b>主体结构/地基</b>=设计合理使用年限；<b>屋面防水、卫生间/房间/外墙防渗漏</b>=5年；<b>供热供冷</b>=2个采暖期/供冷期；<b>电气管线、给排水管道、设备安装、装修</b>=2年。保证书里的期限低于这个即违法。</td></tr>
-    <tr><td class="fix">保修起算点含糊</td><td>保修期一般自交付使用之日起算（有约定按约定）。你拖着不收房且无正当理由的，可从书面交房通知确定的交付日起算。记下这个日期。</td></tr>
-    <tr><td class="fix">闭水试验“当天做不了”</td><td>厨卫防水必须做 24 小时闭水试验，交付当天通常来不及。务必在整改单里写明“择日复验厨卫防水”，别让它混过去。</td></tr>
-    <tr><td class="fix">逾期交房违约金被绕</td><td>交付通知上的日期 ≠ 实际交付日期。房子不符合交付条件的，实际交付日顺延，逾期违约金照算。别被“通知函已送达”糊弄。</td></tr>
-    <tr><td class="fix">空鼓裂缝被淡化</td><td>参照抹灰工程验收标准：单处空鼓面积不应大于 400cm²，且每自然间空鼓处数不应超过 2 处。超出即不合格，要求铲除重抹。墙面裂缝要区分抹灰层裂缝（一般问题）与结构裂缝（重大问题，需专业鉴定）。</td></tr>
-    <tr><td class="fix">层高净高缩水</td><td>2025年5月1日起实施的《住宅项目规范》GB 55038-2025 要求新建住宅层高不低于 3.0m；此前项目按原《住宅设计规范》，卧室、起居室室内净高不低于 2.40m。层高允许偏差一般 ±10mm。拿激光测距仪实测。</td></tr>
-    <tr><td class="fix">车位/储藏室不认账</td><td>车位只认合同和产权（人防车位只有使用权、无产权）。核对车位编号、面积、是否计入公摊、有无独立电表。</td></tr>
-    <tr><td class="fix">“代签”“集体代办”</td><td>交付必须本人或公证委托代理人办理。开发商或物业代签的收房文件，对你不生效但会制造麻烦。</td></tr>
-  </table>
-
-  <div class="sec-nav"><a class="btn" href="#s2" onclick="goStep(2);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s4" onclick="goStep(4);return false;">下一步：交付当天流程 &rarr;</a></div>
-</section>
-
-<!-- ==================== 步骤 4 ==================== -->
-<section id="s4" data-step="4">
-  <div class="sec-h"><span class="num">步骤 4</span><h2>交付当天流程：现场 8 步走</h2></div>
-  <p class="sec-sub">到了现场照这个顺序走，别被工作人员带着跑。</p>
-
-  <div class="step">
-    <h4>① 到场签到，核对身份</h4>
-    <p>建议提前半小时到，避开排队高峰。证件材料见步骤 2。</p>
-  </div>
-
-  <div class="step">
-    <h4>② 查验交付文件（最关键一步）</h4>
-    <p>向开发商索要并核对“三书一证一表” + 《实测面积测绘报告》。缺《竣工验收备案表》即不具备法定交付条件，你有权拒绝收房并主张逾期责任。</p>
-    <ul class="chk">
-      <li><label><input type="checkbox"><span class="txt">《竣工验收备案表》<span class="why">核心中的核心。没有它 = 房屋未完成法定验收，可拒收</span></span></label></li>
-      <li><label><input type="checkbox"><span class="txt">《住宅质量保证书》<span class="why">核对其中的保修范围与期限，不得低于法定最低标准</span></span></label></li>
-      <li><label><input type="checkbox"><span class="txt">《住宅使用说明书》<span class="why">后期装修打孔、拆改的避坑依据</span></span></label></li>
-      <li><label><input type="checkbox"><span class="txt">《建筑工程质量认定书》</span></label></li>
-      <li><label><input type="checkbox"><span class="txt">《房地产开发建设项目竣工综合验收合格证》</span></label></li>
-      <li><label><input type="checkbox"><span class="txt">《实测面积测绘报告》<span class="why">拿来和合同面积、公摊面积逐项对</span></span></label></li>
-      <li><label><input type="checkbox"><span class="txt">消防验收、人防验收、规划核实等专项合格文件</span></label></li>
-      <li><label><input type="checkbox"><span class="txt">物业服务合同 + 收费公示<span class="why">看清物业费单价、计费起始日、有无“特约服务费”等附加项</span></span></label></li>
-    </ul>
-  </div>
-
-  <div class="step">
-    <h4>③ 交费：先问清每一笔的性质</h4>
-    <p>正常的只有：面积补差款、专项维修资金、契税（如未代缴）、物业费、垃圾清运费、预存水电燃气。任何“信息服务费”“加急费”“代办费”都要问依据，不合理就拒付并要求书面说明。</p>
-    <div class="note">
-      物业费通常从<b>书面交付通知载明的日期</b>起算，而不是从你“实际拿到钥匙”起算。所以别拖，早点去验；真有质量问题不能收房，要书面提出并保留证据。
+  <div class="rules">
+    <div class="rule" data-rv style="--d:.05s">
+      <span class="ic"><svg><use href="#i-docs"/></svg></span>
+      <div class="bd">
+        <b>先看文件，再看房，最后才签字</b>
+        <p>《竣工验收备案表》没到手之前，不签任何"交付确认""钥匙签收"，不交物业费。</p>
+      </div>
+      <span class="no">01</span>
+    </div>
+    <div class="rule" data-rv style="--d:.12s">
+      <span class="ic"><svg><use href="#i-pen"/></svg></span>
+      <div class="bd">
+        <b>所有问题必须落到纸上</b>
+        <p>口头承诺"会修"一律不算。写进整改单，双方签字，写明整改期限和复验时间。</p>
+      </div>
+      <span class="no">02</span>
+    </div>
+    <div class="rule" data-rv style="--d:.19s">
+      <span class="ic"><svg><use href="#i-shield"/></svg></span>
+      <div class="bd">
+        <b>拒收要有正当理由，并且留证据</b>
+        <p>合同一般约定 30 日内收房、逾期视为已交付。发现问题当天就书面提出并拍照，否则物业费和保修期照样起算。</p>
+      </div>
+      <span class="no">03</span>
     </div>
   </div>
 
-  <div class="step">
-    <h4>④ 领钥匙、门禁卡、资料包（先别签确认书）</h4>
-    <p>清点：入户门钥匙/密码卡、门禁卡、车位卡、信箱钥匙、各项说明书与保修卡、图纸包、门锁初始密码。少一样当场记下来。</p>
-  </div>
-
-  <div class="step">
-    <h4>⑤ 验房（预留 2–3 小时，别赶）</h4>
-    <p>陪同的“工程师”往往只带你看表面，没问题也说“正常”。按<b>步骤 5</b> 的清单逐项过，一条都别跳。</p>
-  </div>
-
-  <div class="step">
-    <h4>⑥ 填整改单</h4>
-    <p>用<b>步骤 6</b> 的记录单逐条写清位置 + 现象 + 尺寸，双方签字盖章，写明整改完成期限和复验日期。给自己留一份原件或拍照。</p>
-  </div>
-
-  <div class="step">
-    <h4>⑦ 抄表、拍照留档</h4>
-    <p>记录水、电、燃气、暖气表底数并拍照（避免后续被算到你的头上）。全屋每个角落拍一遍照+视频，重点拍裂缝、渗漏痕迹、修补痕迹。</p>
-  </div>
-
-  <div class="step">
-    <h4>⑧ 签收房确认书，正式拿钥匙</h4>
-    <p>有问题也通常要先签字收房再整改（很多开发商流程如此），但务必把问题写进整改单。涉及主体结构、严重渗漏等重大质量问题的，可依法拒绝收房并要求解除合同/赔偿。</p>
-  </div>
-
-  <div class="sec-nav"><a class="btn" href="#s3" onclick="goStep(3);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s5" onclick="goStep(5);return false;">下一步：逐项验收清单 &rarr;</a></div>
+  <div class="sec-nav"><a class="btn" href="#s1" onclick="goStep(1);return false;"><svg><use href="#i-arrow-u"/></svg>回到顶部</a><span class="sp"></span><a class="btn primary" href="#s2" onclick="goStep(2);return false;">下一步：去之前带上这些<svg><use href="#i-arrow-r"/></svg></a></div>
 </section>
 
-<!-- ==================== 步骤 5 ==================== -->
-<section id="s5" data-step="5">
-  <div class="sec-h"><span class="num">步骤 5</span><h2>逐项验收清单</h2></div>
-  <p class="sec-sub">验房时边看边勾。发现问题直接记到步骤 6 的记录单里。</p>
+<!-- ============================================================
+     STEP 2 · 带上这些
+     ============================================================ -->
+<section id="s2" data-step="2" data-num="02" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 2</b>出发前清点</div>
+    <h2>去之前带上这些</h2>
+  </div>
+  <p class="sec-sub">出发前一晚对着勾一遍，缺的东西当天补不上。</p>
+
+  <h3>证件材料</h3>
+  <ul class="chk icons">
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-id"/></svg><span class="txt">身份证原件<span class="why">委托他人需公证委托书</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-contract"/></svg><span class="txt">购房合同<span class="why">核对面积、交付标准、违约条款</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-receipt"/></svg><span class="txt">房款发票 / 收据</span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-receipt"/></svg><span class="txt">契税、维修资金凭证</span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-card"/></svg><span class="txt">银行卡<span class="why">现场可能要补面积差价</span></span></span></label></li>
+  </ul>
+
+  <h3>验房工具</h3>
+  <ul class="chk icons">
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-ruler"/></svg><span class="txt">卷尺 / 激光测距仪<span class="why">测层高、开间、进深</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-hammer"/></svg><span class="txt">空鼓锤<span class="why">最容易漏的工具</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-level"/></svg><span class="txt">2 米靠尺 + 塞尺<span class="why">垂直度、平整度</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-level"/></svg><span class="txt">水平尺<span class="why">窗台、排水坡度</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-plug"/></svg><span class="txt">相位检测仪<span class="why">插座接线、漏保</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-torch"/></svg><span class="txt">强光手电<span class="why">照墙角找渗漏痕迹</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-phone"/></svg><span class="txt">手机 + 充电宝<span class="why">拍照录像是主力</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-tag"/></svg><span class="txt">纸笔 + 标签贴<span class="why">标记问题位置</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-bottle"/></svg><span class="txt">空瓶或乒乓球<span class="why">测地漏、排水坡度</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-drop"/></svg><span class="txt">纸巾<span class="why">按墙面看返潮</span></span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-glove"/></svg><span class="txt">手套、口罩、鞋套</span></span></label></li>
+    <li><label><input type="checkbox"><span class="item"><svg><use href="#i-list"/></svg><span class="txt">本清单<span class="why">手机打开或打印</span></span></span></label></li>
+  </ul>
+
+  <div class="note"><svg><use href="#i-info"/></svg><span><b>没工具也能验，但会漏。</b>空鼓、插座接线、平整度这三项靠肉眼基本查不出来。花 300–600 元请第三方验房师是性价比最高的选择。</span></div>
+
+  <div class="sec-nav"><a class="btn" href="#s1" onclick="goStep(1);return false;"><svg><use href="#i-arrow-l"/></svg>上一步</a><span class="sp"></span><a class="btn primary" href="#s3" onclick="goStep(3);return false;">下一步：必看避坑<svg><use href="#i-arrow-r"/></svg></a></div>
+</section>
+
+<!-- ============================================================
+     STEP 3 · 避坑
+     ============================================================ -->
+<section id="s3" data-step="3" data-num="03" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 3</b>10 个高频坑位</div>
+    <h2>开始前必看避坑</h2>
+  </div>
+  <p class="sec-sub">收房现场最常见的套路，提前知道就不会被绕进去。</p>
+
+  <div class="pits">
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>"先签字才能看房"</div><div class="v">明确拒绝。顺序是<b>文件齐全 → 验房 → 记录问题 → 签字</b>。任何让你先签字、先交钱再看房的流程都属套路，可投诉住建局 / 12345。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>面积"差不离"</div><div class="v">拿《实测面积测绘报告》逐项核<b>建筑面积、套内面积、公摊</b>。误差规则见下方图示。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>保修期被缩短</div><div class="v">《住宅质量保证书》里的期限<b>不得低于法定最低标准</b>（见步骤 7）。写低了即违法。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>保修起算点含糊</div><div class="v">一般自<b>交付使用之日</b>起算。你拖着不收且无正当理由的，可从书面交房通知的交付日起算。记下这个日期。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>闭水试验"当天做不了"</div><div class="v">厨卫防水要做 <b>24 小时</b>闭水，交付当天来不及。务必在整改单写明<b>"择日复验厨卫防水"</b>。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>逾期违约金被绕</div><div class="v">交付通知上的日期 ≠ 实际交付日期。房屋不符合交付条件的，<b>实际交付日顺延，违约金照算</b>。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>空鼓裂缝被淡化</div><div class="v">超标即不合格，要求<b>铲除重抹</b>。要区分抹灰层裂缝（一般问题）与结构裂缝（重大问题，需专业鉴定）。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>层高净高缩水</div><div class="v">拿激光测距仪实测，标准见步骤 5 图示。偏差一般 <b>±10mm</b>。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>车位 / 储藏室不认账</div><div class="v">只认合同和产权（<b>人防车位无产权</b>）。核车位编号、面积、是否计入公摊、有无独立电表。</div></div>
+    <div class="pit"><div class="k"><svg><use href="#i-alert"/></svg>"代签""集体代办"</div><div class="v">必须<b>本人或公证委托代理人</b>办理。开发商或物业代签的收房文件对你不生效，但会制造麻烦。</div></div>
+  </div>
+
+  <figure class="fig" data-rv>
+    <svg width="680" height="210" viewBox="0 0 680 210" role="img" aria-labelledby="f1t f1d">
+      <title id="f1t">面积误差 3% 规则示意</title>
+      <desc id="f1d">以合同面积为基准，误差在正负3%以内按实结算；超出3%部分，多出的由开发商承担，少出的双倍返还；超出3%可要求退房。</desc>
+      <text x="20" y="24" font-size="13" font-weight="600" fill="#16191e">面积误差怎么算</text>
+      <text x="20" y="44" font-size="11.5" fill="#8a919b">以合同约定面积为基准，按实测面积偏差处理</text>
+
+      <line x1="40" y1="120" x2="640" y2="120" stroke="#e2e5e9" stroke-width="1"/>
+      <rect x="40" y="84" width="600" height="36" rx="4" fill="#f3f5f7"/>
+      <rect class="grow d1" x="40" y="84" width="180" height="36" rx="4" fill="#fdf2f0"/>
+      <rect class="grow d3" x="460" y="84" width="180" height="36" rx="4" fill="#fdf2f0"/>
+      <rect class="grow d2" x="220" y="84" width="240" height="36" fill="#edf6f2"/>
+      <rect class="grow d2" x="220" y="84" width="240" height="36" fill="none" stroke="#c9e4d8" stroke-width="1"/>
+
+      <line class="draw" x1="340" y1="70" x2="340" y2="134" stroke="#16191e" stroke-width="1.6"/>
+
+      <text x="130" y="107" font-size="12.5" font-weight="600" fill="#c0392b" text-anchor="middle">超 3%</text>
+      <text x="550" y="107" font-size="12.5" font-weight="600" fill="#c0392b" text-anchor="middle">超 3%</text>
+      <text x="280" y="107" font-size="12.5" font-weight="600" fill="#17795a" text-anchor="middle">±3% 以内</text>
+
+      <text class="fade" x="340" y="60" font-size="11.5" fill="#16191e" text-anchor="middle" font-weight="600">合同面积</text>
+      <text class="fade" x="220" y="152" font-size="11" fill="#8a919b" text-anchor="middle">−3%</text>
+      <text class="fade" x="460" y="152" font-size="11" fill="#8a919b" text-anchor="middle">+3%</text>
+      <text class="fade" x="40" y="152" font-size="11" fill="#8a919b" text-anchor="middle">更小</text>
+      <text class="fade" x="640" y="152" font-size="11" fill="#8a919b" text-anchor="middle">更大</text>
+
+      <g class="fade d2">
+        <rect x="20" y="168" width="186" height="30" rx="5" fill="#edf6f2" stroke="#c9e4d8"/>
+        <text x="32" y="187" font-size="11.5" fill="#0f5a43"><tspan font-weight="600">≤3%</tspan>　据实结算，不能退房</text>
+        <rect x="218" y="168" width="224" height="30" rx="5" fill="#fdf2f0" stroke="#f3d5cf"/>
+        <text x="230" y="187" font-size="11.5" fill="#7d261c"><tspan font-weight="600">&gt;3%</tspan>　可退房 + 返还已付款及利息</text>
+        <rect x="454" y="168" width="206" height="30" rx="5" fill="#fdf7ea" stroke="#f0dfb8"/>
+        <text x="466" y="187" font-size="11.5" fill="#6b4a05"><tspan font-weight="600">不退房</tspan>　超出部分开发商承担</text>
+      </g>
+    </svg>
+    <figcaption>依据：最高法商品房买卖合同司法解释第十四条。<b>合同有约定优先按约定</b>，很多合同写"多退少补、互不追究"，签合同时留意这一条。</figcaption>
+  </figure>
+
+  <div class="sec-nav"><a class="btn" href="#s2" onclick="goStep(2);return false;"><svg><use href="#i-arrow-l"/></svg>上一步</a><span class="sp"></span><a class="btn primary" href="#s4" onclick="goStep(4);return false;">下一步：交付当天流程<svg><use href="#i-arrow-r"/></svg></a></div>
+</section>
+
+<!-- ============================================================
+     STEP 4 · 交付当天流程
+     ============================================================ -->
+<section id="s4" data-step="4" data-num="04" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 4</b>现场 8 步走</div>
+    <h2>交付当天流程</h2>
+  </div>
+  <p class="sec-sub">到了现场照这个顺序走，别被工作人员带着跑。</p>
+
+  <figure class="fig" data-rv>
+    <svg width="680" height="250" viewBox="0 0 680 250" role="img" aria-labelledby="f2t f2d">
+      <title id="f2t">交付当天流程时间轴</title>
+      <desc id="f2d">八步流程：签到、查验文件、交费、领钥匙、验房、填整改单、抄表拍照、签确认书。其中查验文件和签确认书是两道卡点。</desc>
+      <text x="20" y="24" font-size="13" font-weight="600" fill="#16191e">流程与两道卡点</text>
+      <text x="20" y="44" font-size="11.5" fill="#8a919b">圆点为关键卡点，卡住就停下，别往下走</text>
+
+      <line class="draw" x1="60" y1="100" x2="620" y2="100" stroke="#e2e5e9" stroke-width="2"/>
+
+      <g class="fade">
+        <circle cx="60" cy="100" r="13" fill="#fff" stroke="#d5dae0" stroke-width="1.6"/>
+        <text x="60" y="104.5" font-size="11.5" font-weight="600" fill="#8a919b" text-anchor="middle">1</text>
+        <text x="60" y="134" font-size="11.5" fill="#5a626d" text-anchor="middle">签到</text>
+
+        <circle cx="140" cy="100" r="15" fill="#fdf2f0" stroke="#c0392b" stroke-width="1.8"/>
+        <text x="140" y="104.5" font-size="11.5" font-weight="700" fill="#c0392b" text-anchor="middle">2</text>
+        <text x="140" y="136" font-size="11.5" font-weight="600" fill="#c0392b" text-anchor="middle">查文件</text>
+        <text x="140" y="153" font-size="10.5" fill="#c0392b" text-anchor="middle">卡点</text>
+
+        <circle cx="220" cy="100" r="13" fill="#fff" stroke="#d5dae0" stroke-width="1.6"/>
+        <text x="220" y="104.5" font-size="11.5" font-weight="600" fill="#8a919b" text-anchor="middle">3</text>
+        <text x="220" y="134" font-size="11.5" fill="#5a626d" text-anchor="middle">交费</text>
+
+        <circle cx="300" cy="100" r="13" fill="#fff" stroke="#d5dae0" stroke-width="1.6"/>
+        <text x="300" y="104.5" font-size="11.5" font-weight="600" fill="#8a919b" text-anchor="middle">4</text>
+        <text x="300" y="134" font-size="11.5" fill="#5a626d" text-anchor="middle">领钥匙</text>
+
+        <circle cx="380" cy="100" r="13" fill="#fff" stroke="#d5dae0" stroke-width="1.6"/>
+        <text x="380" y="104.5" font-size="11.5" font-weight="600" fill="#8a919b" text-anchor="middle">5</text>
+        <text x="380" y="134" font-size="11.5" fill="#5a626d" text-anchor="middle">验房</text>
+
+        <circle cx="460" cy="100" r="13" fill="#fff" stroke="#d5dae0" stroke-width="1.6"/>
+        <text x="460" y="104.5" font-size="11.5" font-weight="600" fill="#8a919b" text-anchor="middle">6</text>
+        <text x="460" y="134" font-size="11.5" fill="#5a626d" text-anchor="middle">填整改单</text>
+
+        <circle cx="540" cy="100" r="13" fill="#fff" stroke="#d5dae0" stroke-width="1.6"/>
+        <text x="540" y="104.5" font-size="11.5" font-weight="600" fill="#8a919b" text-anchor="middle">7</text>
+        <text x="540" y="134" font-size="11.5" fill="#5a626d" text-anchor="middle">抄表拍照</text>
+
+        <circle cx="620" cy="100" r="15" fill="#fdf2f0" stroke="#c0392b" stroke-width="1.8"/>
+        <text x="620" y="104.5" font-size="11.5" font-weight="700" fill="#c0392b" text-anchor="middle">8</text>
+        <text x="620" y="136" font-size="11.5" font-weight="600" fill="#c0392b" text-anchor="middle">签确认书</text>
+        <text x="620" y="153" font-size="10.5" fill="#c0392b" text-anchor="middle">卡点</text>
+      </g>
+
+      <g class="fade d2">
+        <rect x="20" y="176" width="310" height="58" rx="6" fill="#fdf2f0" stroke="#f3d5cf"/>
+        <text x="34" y="198" font-size="12" font-weight="600" fill="#c0392b">卡点一 · 第 2 步</text>
+        <text x="34" y="216" font-size="11.5" fill="#7d261c">缺《竣工验收备案表》= 不具备法定交付条件</text>
+        <text x="34" y="228" font-size="11.5" fill="#7d261c">→ 有权拒绝收房，并主张逾期责任</text>
+
+        <rect x="350" y="176" width="310" height="58" rx="6" fill="#fdf2f0" stroke="#f3d5cf"/>
+        <text x="364" y="198" font-size="12" font-weight="600" fill="#c0392b">卡点二 · 第 8 步</text>
+        <text x="364" y="216" font-size="11.5" fill="#7d261c">问题没落到纸上 → 不签确认书</text>
+        <text x="364" y="228" font-size="11.5" fill="#7d261c">先填整改单、双方签字、写明期限</text>
+      </g>
+    </svg>
+    <figcaption>多数开发商要求"先签字再整改"，可以接受，但<b>必须先把问题写进整改单</b>。</figcaption>
+  </figure>
+
+  <div class="flow">
+    <div class="fnode"><span class="n">1</span><div class="bd"><h4><svg><use href="#i-user"/></svg>到场签到，核对身份</h4><p>提前半小时到，避开排队高峰。证件材料见步骤 2。</p></div></div>
+
+    <div class="fnode gate"><span class="n">2</span><div class="bd"><h4><svg><use href="#i-docs"/></svg>查验交付文件<span class="tag">最关键</span></h4><p>索要并核对"三书一证一表" +《实测面积测绘报告》。</p>
+      <ul class="chk" style="margin-top:8px">
+        <li><label><input type="checkbox"><span class="txt">《竣工验收备案表》<span class="why">没有它 = 房屋未完成法定验收，可拒收</span></span></label></li>
+        <li><label><input type="checkbox"><span class="txt">《住宅质量保证书》<span class="why">保修范围与期限不得低于法定最低标准</span></span></label></li>
+        <li><label><input type="checkbox"><span class="txt">《住宅使用说明书》<span class="why">后期装修打孔、拆改的避坑依据</span></span></label></li>
+        <li><label><input type="checkbox"><span class="txt">《建筑工程质量认定书》</span></label></li>
+        <li><label><input type="checkbox"><span class="txt">《房地产开发建设项目竣工综合验收合格证》</span></label></li>
+        <li><label><input type="checkbox"><span class="txt">《实测面积测绘报告》<span class="why">和合同面积、公摊逐项对</span></span></label></li>
+        <li><label><input type="checkbox"><span class="txt">消防、人防、规划核实等专项合格文件</span></label></li>
+        <li><label><input type="checkbox"><span class="txt">物业服务合同 + 收费公示<span class="why">看清单价、计费起始日、有无附加费</span></span></label></li>
+      </ul>
+    </div></div>
+
+    <div class="fnode"><span class="n">3</span><div class="bd"><h4><svg><use href="#i-money"/></svg>交费：先问清每一笔的性质</h4><p>正常的只有：面积补差款、专项维修资金、契税（如未代缴）、物业费、垃圾清运费、预存水电燃气。"信息服务费""加急费""代办费"都要问依据，不合理就拒付并要求书面说明。</p>
+      <div class="note"><svg><use href="#i-clock"/></svg><span>物业费从<b>书面交付通知载明的日期</b>起算，不是从你实际拿到钥匙起算。所以别拖；真有质量问题不能收房，要书面提出并留证。</span></div>
+    </div></div>
+
+    <div class="fnode"><span class="n">4</span><div class="bd"><h4><svg><use href="#i-key"/></svg>领钥匙、门禁卡、资料包</h4><p>清点：入户门钥匙 / 密码卡、门禁卡、车位卡、信箱钥匙、说明书与保修卡、图纸包、门锁初始密码。少一样当场记下来。<b>先别签确认书。</b></p></div></div>
+
+    <div class="fnode"><span class="n">5</span><div class="bd"><h4><svg><use href="#i-search"/></svg>验房<span class="tag info">预留 2–3 小时</span></h4><p>陪同的"工程师"往往只带你看表面，没问题也说"正常"。按<b>步骤 5</b> 的清单逐项过，一条都别跳。</p></div></div>
+
+    <div class="fnode"><span class="n">6</span><div class="bd"><h4><svg><use href="#i-pen"/></svg>填整改单</h4><p>用<b>步骤 6</b> 的记录单逐条写清位置 + 现象 + 尺寸，双方签字盖章，写明整改期限和复验日期。给自己留一份原件或拍照。</p></div></div>
+
+    <div class="fnode"><span class="n">7</span><div class="bd"><h4><svg><use href="#i-camera"/></svg>抄表、拍照留档</h4><p>记录水、电、燃气、暖气表底数并拍照，避免后续被算到你头上。全屋每个角落拍一遍照 + 视频，重点拍裂缝、渗漏痕迹、修补痕迹。</p></div></div>
+
+    <div class="fnode gate"><span class="n">8</span><div class="bd"><h4><svg><use href="#i-sign"/></svg>签收房确认书，正式拿钥匙</h4><p>涉及主体结构、严重渗漏等重大质量问题的，可依法拒绝收房并要求解除合同 / 赔偿。</p></div></div>
+  </div>
+
+  <div class="sec-nav"><a class="btn" href="#s3" onclick="goStep(3);return false;"><svg><use href="#i-arrow-l"/></svg>上一步</a><span class="sp"></span><a class="btn primary" href="#s5" onclick="goStep(5);return false;">下一步：逐项验收清单<svg><use href="#i-arrow-r"/></svg></a></div>
+</section>
+
+<!-- ============================================================
+     STEP 5 · 逐项验收
+     ============================================================ -->
+<section id="s5" data-step="5" data-num="05" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 5</b>验房时逐条勾</div>
+    <h2>逐项验收清单</h2>
+  </div>
+  <p class="sec-sub">边看边勾。发现问题直接记到步骤 6 的记录单里。</p>
 
   <h3>入户门</h3>
   <ul class="chk">
-    <li><label><input type="checkbox"><span class="txt">门扇、门框无变形、无划痕、无锈蚀；表面无色差</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">门扇、门框无变形、划痕、锈蚀、色差</span></label></li>
     <li><label><input type="checkbox"><span class="txt">开关顺畅，锁舌回弹正常，猫眼清晰</span></label></li>
     <li><label><input type="checkbox"><span class="txt">门框与墙体缝隙已打胶密实，无漏光</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">门槛石无松动、无裂缝；门底部无缝隙过大</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">门锁品牌型号与合同/交付标准一致</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">门槛石无松动、裂缝；门底缝隙正常</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">门锁品牌型号与合同 / 交付标准一致</span></label></li>
   </ul>
 
   <h3>墙面、顶面、地面</h3>
   <ul class="chk">
-    <li><label><input type="checkbox"><span class="txt">全屋空鼓敲击排查<span class="why">单处 ≤400cm²，每间 ≤2 处为合格</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">无裂缝、无脱层、无起砂、无空鼓修补色差</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">全屋空鼓敲击排查<span class="why">标准见下图</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">无裂缝、脱层、起砂、空鼓修补色差</span></label></li>
     <li><label><input type="checkbox"><span class="txt">墙面垂直度、地面平整度用靠尺实测<span class="why">2m 靠尺，偏差一般 ≤4mm</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">顶板无水渍、无黄斑、无霉点<span class="why">重点看卫生间上下方、窗边</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">地面无起砂、无空鼓、无明显高低差</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">实测层高与净高，记录数据<span class="why">层高偏差一般 ±10mm</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">强光手电照墙角、踢脚线根部，看有无返潮痕迹</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">顶板无水渍、黄斑、霉点<span class="why">重点看卫生间上下方、窗边</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">地面无起砂、空鼓、明显高低差</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">实测层高与净高，记录数据<span class="why">标准见下图</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">强光手电照墙角、踢脚线根部，看有无返潮</span></label></li>
   </ul>
+
+  <figure class="fig" data-rv>
+    <svg width="680" height="196" viewBox="0 0 680 196" role="img" aria-labelledby="f3t f3d">
+      <title id="f3t">空鼓合格标准与层高净高标准</title>
+      <desc id="f3d">空鼓：单处不超过400平方厘米，每间不超过2处。层高：2025年5月起新建住宅不低于3.0米，此前项目卧室起居室净高不低于2.40米，偏差正负10毫米。</desc>
+
+      <text x="20" y="24" font-size="13" font-weight="600" fill="#16191e">空鼓合格线</text>
+      <text x="20" y="42" font-size="11.5" fill="#8a919b">单处 ≤ 400cm²（约 20×20cm），每间 ≤ 2 处</text>
+      <g class="fade">
+        <rect x="20" y="58" width="110" height="110" rx="4" fill="#fff" stroke="#d5dae0" stroke-width="1.4"/>
+        <rect x="34" y="72" width="34" height="30" rx="2.5" fill="#edf6f2" stroke="#17795a" stroke-width="1.4"/>
+        <path d="M44 88l5 5 9-10" stroke="#17795a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="82" y="120" width="30" height="28" rx="2.5" fill="#edf6f2" stroke="#17795a" stroke-width="1.4"/>
+        <path d="M91 135l4 4 8-9" stroke="#17795a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <rect x="38" y="126" width="30" height="28" rx="2.5" fill="#edf6f2" stroke="#17795a" stroke-width="1.4"/>
+        <path d="M47 141l4 4 8-9" stroke="#17795a" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="20" y="186" font-size="11" fill="#17795a" font-weight="600">合格</text>
+      </g>
+      <g class="fade d2">
+        <rect x="146" y="58" width="110" height="110" rx="4" fill="#fff" stroke="#d5dae0" stroke-width="1.4"/>
+        <rect x="160" y="74" width="62" height="56" rx="3" fill="#fdf2f0" stroke="#c0392b" stroke-width="1.4"/>
+        <path d="M184 96l8 8M192 96l-8 8" stroke="#c0392b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <rect x="222" y="132" width="28" height="26" rx="2.5" fill="#fdf2f0" stroke="#c0392b" stroke-width="1.4"/>
+        <path d="M231 141l10 9M241 141l-10 9" stroke="#c0392b" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <text x="146" y="186" font-size="11" fill="#c0392b" font-weight="600">超标 → 铲除重抹</text>
+      </g>
+
+      <line x1="280" y1="16" x2="280" y2="186" stroke="#eef0f3" stroke-width="1"/>
+
+      <text x="304" y="24" font-size="13" font-weight="600" fill="#16191e">层高与净高</text>
+      <text x="304" y="42" font-size="11.5" fill="#8a919b">偏差一般 ±10mm</text>
+      <g class="fade">
+        <line x1="340" y1="70" x2="600" y2="70" stroke="#c9cfd6" stroke-width="1.5"/>
+        <line x1="340" y1="84" x2="600" y2="84" stroke="#c9cfd6" stroke-width="1.5"/>
+        <line x1="340" y1="156" x2="600" y2="156" stroke="#c9cfd6" stroke-width="1.5"/>
+        <rect x="340" y="70" width="260" height="14" fill="#f3f5f7"/>
+        <text x="600" y="64" font-size="10.5" fill="#8a919b" text-anchor="end">楼板</text>
+
+        <line class="draw" x1="364" y1="84" x2="364" y2="156" stroke="#1f5f9e" stroke-width="1.6"/>
+        <path d="M360 88l4-5 4 5M360 152l4 5 4-5" stroke="#1f5f9e" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="376" y="124" font-size="12" font-weight="600" fill="#1f5f9e">净高 ≥ 2.40m</text>
+
+        <line class="draw" x1="560" y1="70" x2="560" y2="156" stroke="#c0392b" stroke-width="1.6"/>
+        <path d="M556 74l4-5 4 5M556 152l4 5 4-5" stroke="#c0392b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="548" y="124" font-size="12" font-weight="600" fill="#c0392b" text-anchor="end">层高 ≥ 3.0m</text>
+      </g>
+      <g class="fade d2">
+        <rect x="304" y="166" width="356" height="22" rx="4" fill="#eef4fb" stroke="#cfe0f2"/>
+        <text x="316" y="181" font-size="11" fill="#1f5f9e">2025-05-01 起新建住宅执行 GB 55038-2025，层高 ≥ 3.0m</text>
+      </g>
+    </svg>
+    <figcaption>此前项目按原《住宅设计规范》，<b>卧室、起居室室内净高不低于 2.40m</b>。净高 = 地面到楼板底面的距离，层高 = 本层地面到上层地面。</figcaption>
+  </figure>
 
   <h3>门窗（阳台、卧室、卫生间）</h3>
   <ul class="chk">
-    <li><label><input type="checkbox"><span class="txt">开关轻便，无卡滞、无异响；推拉扇不脱轨</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">开关轻便，无卡滞、异响；推拉扇不脱轨</span></label></li>
     <li><label><input type="checkbox"><span class="txt">关闭后密封条贴合，夹一张纸抽不动</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">玻璃无划痕、无裂纹、无中空起雾；3C 标识齐全</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">玻璃无划痕、裂纹、中空起雾；3C 标识齐全</span></label></li>
     <li><label><input type="checkbox"><span class="txt">窗框打胶连续密实，窗台无渗水痕迹</span></label></li>
     <li><label><input type="checkbox"><span class="txt">五金件品牌与交付标准一致；纱窗完整</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">阳台栏杆净高实测<span class="why">新规要求不低于 1.2m，且无松动、无锈蚀</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">阳台栏杆净高实测<span class="why">新规要求 ≥1.2m，且无松动、锈蚀</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">排水孔畅通，阳台地面有坡向地漏</span></label></li>
   </ul>
 
   <h3>厨房</h3>
   <ul class="chk">
     <li><label><input type="checkbox"><span class="txt">烟道口位置正确，止逆阀已装，抽烟测试不返味</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">燃气表、管道、阀门完整，无锈蚀；燃气管道未被封死</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">燃气表、管道、阀门完整，无锈蚀；管道未被封死</span></label></li>
     <li><label><input type="checkbox"><span class="txt">水槽（若有）下水通畅，无渗漏</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">插座数量、位置与交付标准一致；带开关的插座正常</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">插座数量、位置与交付标准一致；带开关插座正常</span></label></li>
     <li><label><input type="checkbox"><span class="txt">墙面、地面无裂缝，橱柜（若有）门板开合正常</span></label></li>
   </ul>
 
@@ -563,22 +1100,77 @@
   <ul class="chk">
     <li><label><input type="checkbox"><span class="txt">地面有坡度，泼水后能流进地漏，不积水</span></label></li>
     <li><label><input type="checkbox"><span class="txt">地漏、洗手盆、马桶（若有）下水通畅</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">防水层高度达标<span class="why">淋浴区墙面一般不低于 1.8m，其余不低于 0.3m</span></span></label></li>
-    <li><label><input type="checkbox"><span class="txt">墙角、管根、门槛处无渗漏痕迹；楼下邻居家天花无水渍<span class="why">最好当场敲门问一句楼下住户</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">防水层高度达标<span class="why">标准见下图</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">墙角、管根、门槛处无渗漏痕迹</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">楼下邻居家天花无水渍<span class="why">最好当场敲门问一句</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">排风道口正常，通风测试无返味</span></label></li>
     <li><label><input type="checkbox"><span class="txt">预约 24 小时闭水试验，写进整改单</span></label></li>
   </ul>
 
+  <figure class="fig" data-rv>
+    <svg width="680" height="186" viewBox="0 0 680 186" role="img" aria-labelledby="f4t f4d">
+      <title id="f4t">卫生间防水高度与闭水试验</title>
+      <desc id="f4d">淋浴区墙面防水高度不低于1.8米，其余墙面不低于0.3米。交付当天做不了24小时闭水试验，需另行安排复验。</desc>
+      <text x="20" y="24" font-size="13" font-weight="600" fill="#16191e">防水高度</text>
+      <text x="20" y="42" font-size="11.5" fill="#8a919b">淋浴区 ≥ 1.8m，其余墙面 ≥ 0.3m</text>
+
+      <g class="fade">
+        <path d="M40 158h250" stroke="#c9cfd6" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M40 60v98" stroke="#c9cfd6" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M290 60v98" stroke="#c9cfd6" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M40 60h250" stroke="#e2e5e9" stroke-width="1.2" stroke-dasharray="3 3"/>
+
+        <rect class="grow d1" x="40" y="74" width="6" height="84" fill="#1f5f9e" opacity=".85"/>
+        <rect class="grow d2" x="284" y="140" width="6" height="18" fill="#1f5f9e" opacity=".85"/>
+        <rect class="grow d3" x="40" y="154" width="250" height="4" fill="#1f5f9e" opacity=".85"/>
+
+        <line class="draw" x1="70" y1="74" x2="70" y2="158" stroke="#1f5f9e" stroke-width="1.4"/>
+        <path d="M66.5 78l3.5-4.5 3.5 4.5M66.5 154l3.5 4.5 3.5-4.5" stroke="#1f5f9e" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="82" y="120" font-size="12" font-weight="600" fill="#1f5f9e">1.8m</text>
+
+        <line class="draw" x1="262" y1="140" x2="262" y2="158" stroke="#1f5f9e" stroke-width="1.4"/>
+        <text x="252" y="134" font-size="12" font-weight="600" fill="#1f5f9e" text-anchor="end">0.3m</text>
+
+        <text x="165" y="70" font-size="10.5" fill="#8a919b" text-anchor="middle">顶棚</text>
+        <text x="165" y="178" font-size="10.5" fill="#8a919b" text-anchor="middle">淋浴区　·　其余区域</text>
+        <line x1="165" y1="60" x2="165" y2="158" stroke="#eef0f3" stroke-width="1"/>
+      </g>
+
+      <line x1="330" y1="16" x2="330" y2="176" stroke="#eef0f3" stroke-width="1"/>
+
+      <text x="354" y="24" font-size="13" font-weight="600" fill="#16191e">24 小时闭水</text>
+      <text x="354" y="42" font-size="11.5" fill="#8a919b">交付当天来不及，必须另行复验</text>
+      <g class="fade">
+        <rect x="354" y="60" width="130" height="88" rx="4" fill="#fff" stroke="#d5dae0" stroke-width="1.4"/>
+        <path class="grow d2" d="M356 84h126v62H356z" fill="#eef4fb"/>
+        <path d="M356 84c10-5 20 5 30 0s20-5 30 0 20 5 30 0 20-5 30 0" stroke="#1f5f9e" stroke-width="1.4" fill="none"/>
+        <text x="419" y="118" font-size="11.5" font-weight="600" fill="#1f5f9e" text-anchor="middle">蓄水</text>
+
+        <circle cx="512" cy="104" r="14" fill="#fdf2f0" stroke="#c0392b" stroke-width="1.6"/>
+        <text x="512" y="108" font-size="11" font-weight="700" fill="#c0392b" text-anchor="middle">24h</text>
+        <path class="draw" d="M530 104h26" stroke="#c0392b" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M552 99l7 5-7 5" stroke="#c0392b" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <text x="568" y="99" font-size="11.5" font-weight="600" fill="#16191e">楼下天花</text>
+        <text x="568" y="117" font-size="11" fill="#5a626d">无水渍才算过</text>
+      </g>
+      <g class="fade d2">
+        <rect x="354" y="156" width="306" height="22" rx="4" fill="#fdf2f0" stroke="#f3d5cf"/>
+        <text x="366" y="171" font-size="11" fill="#7d261c">整改单里写明"择日复验厨卫防水"，别让它混过去</text>
+      </g>
+    </svg>
+    <figcaption>蓄水后到<b>楼下邻居家看天花</b>有无水渍，是最直接的验证方式。</figcaption>
+  </figure>
+
   <h3>水、电、弱电、暖气</h3>
   <ul class="chk">
-    <li><label><input type="checkbox"><span class="txt">配电箱回路标识清晰，与实际一一对应<span class="why">别接受“回头帮你贴”</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">配电箱回路标识清晰，与实际一一对应<span class="why">别接受"回头帮你贴"</span></span></label></li>
     <li><label><input type="checkbox"><span class="txt">每个插座用相位仪测：接线正确、漏保动作正常</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">所有开关、灯具逐一试亮；无频闪、无异响</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">每个水龙头出水正常，无滴漏、无锈水；冷热方向正确</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">所有开关、灯具逐一试亮；无频闪、异响</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">每个水龙头出水正常，无滴漏、锈水；冷热方向正确</span></label></li>
     <li><label><input type="checkbox"><span class="txt">给水管道无渗漏，阀门开关灵活；水表正常走字</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">网络面板、电视面板通电通信号；弱电箱内模块齐全</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">网络面板、电视面板通电通信号；弱电箱模块齐全</span></label></li>
     <li><label><input type="checkbox"><span class="txt">可视对讲、门禁、报警按钮等弱电设备可用</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">暖气/地暖分集水器完整，压力表读数正常，无渗漏</span></label></li>
+    <li><label><input type="checkbox"><span class="txt">暖气 / 地暖分集水器完整，压力表读数正常，无渗漏</span></label></li>
     <li><label><input type="checkbox"><span class="txt">抄录并拍照：水表、电表、燃气表、热量表底数</span></label></li>
   </ul>
 
@@ -588,15 +1180,20 @@
     <li><label><input type="checkbox"><span class="txt">外墙无明显裂缝、脱落、渗水</span></label></li>
     <li><label><input type="checkbox"><span class="txt">入户大堂、单元门、信箱、车库出入口可用</span></label></li>
     <li><label><input type="checkbox"><span class="txt">车位（若有）编号、位置与合同一致</span></label></li>
-    <li><label><input type="checkbox"><span class="txt">楼板隔音抽查：敲击楼板听楼下有无明显回响<span class="why">新规要求楼板隔声性能纳入竣工必检，可索要检测报告</span></span></label></li>
+    <li><label><input type="checkbox"><span class="txt">楼板隔音抽查：敲击楼板听楼下有无明显回响<span class="why">新规要求隔声性能纳入竣工必检，可索要检测报告</span></span></label></li>
   </ul>
 
-  <div class="sec-nav"><a class="btn" href="#s4" onclick="goStep(4);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s6" onclick="goStep(6);return false;">下一步：填问题记录单 &rarr;</a></div>
+  <div class="sec-nav"><a class="btn" href="#s4" onclick="goStep(4);return false;"><svg><use href="#i-arrow-l"/></svg>上一步</a><span class="sp"></span><a class="btn primary" href="#s6" onclick="goStep(6);return false;">下一步：填问题记录单<svg><use href="#i-arrow-r"/></svg></a></div>
 </section>
 
-<!-- ==================== 步骤 6 ==================== -->
-<section id="s6" data-step="6">
-  <div class="sec-h"><span class="num">步骤 6</span><h2>问题记录单（现场填写）</h2></div>
+<!-- ============================================================
+     STEP 6 · 记录单
+     ============================================================ -->
+<section id="s6" data-step="6" data-num="06" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 6</b>现场填写、双方签字</div>
+    <h2>问题记录单</h2>
+  </div>
   <p class="sec-sub">每条写清「位置 + 现象 + 尺寸」。可以直接在这里打字，也可以打印后手写。</p>
 
   <div class="rec">
@@ -609,7 +1206,7 @@
     <table>
       <thead>
         <tr>
-          <th style="width:44px">#</th>
+          <th style="width:46px">#</th>
           <th style="width:26%">位置</th>
           <th>问题描述</th>
           <th style="width:20%">处理 / 期限</th>
@@ -639,58 +1236,83 @@
     </div>
   </div>
 
-  <div class="okbox">
-    <b>填完记得：</b>① 双方签字；② 自己拍照留底；③ 写清整改期限和复验日期；④ 当场点一次顶部的「备份」。
-  </div>
+  <div class="okbox"><svg><use href="#i-check"/></svg><span><b>填完记得：</b>① 双方签字；② 自己拍照留底；③ 写清整改期限和复验日期；④ 当场点一次顶部的「备份」。</span></div>
 
-  <div class="sec-nav"><a class="btn" href="#s5" onclick="goStep(5);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn primary" href="#s7" onclick="goStep(7);return false;">下一步：收房后 &rarr;</a></div>
+  <div class="sec-nav"><a class="btn" href="#s5" onclick="goStep(5);return false;"><svg><use href="#i-arrow-l"/></svg>上一步</a><span class="sp"></span><a class="btn primary" href="#s7" onclick="goStep(7);return false;">下一步：收房后<svg><use href="#i-arrow-r"/></svg></a></div>
 </section>
 
-<!-- ==================== 步骤 7 ==================== -->
-<section id="s7" data-step="7">
-  <div class="sec-h"><span class="num">步骤 7</span><h2>收房后与政策依据</h2></div>
+<!-- ============================================================
+     STEP 7 · 收房后
+     ============================================================ -->
+<section id="s7" data-step="7" data-num="07" data-rv>
+  <div class="sec-h">
+    <div class="eyebrow"><b>STEP 7</b>保修期、维权渠道</div>
+    <h2>收房后与政策依据</h2>
+  </div>
   <p class="sec-sub">收完房不是结束。保修期内出问题，照样找开发商。</p>
 
   <h3>法定最低保修期限</h3>
-  <table>
-    <tr><th style="width:42%">部位</th><th>最低保修期限</th></tr>
-    <tr><td>地基基础工程、主体结构工程</td><td>设计文件规定的合理使用年限</td></tr>
-    <tr><td>屋面防水、有防水要求的卫生间 / 房间 / 外墙面防渗漏</td><td>5 年</td></tr>
-    <tr><td>供热与供冷系统</td><td>2 个采暖期、供冷期</td></tr>
-    <tr><td>电气管线、给排水管道、设备安装、装修工程</td><td>2 年</td></tr>
-  </table>
-  <p style="font-size:13.5px;color:var(--sub)">保修期一般自交付使用之日起算（有约定按约定）。《住宅质量保证书》里写的期限不得低于上表。</p>
+  <figure class="fig" data-rv>
+    <svg width="680" height="222" viewBox="0 0 680 222" role="img" aria-labelledby="f5t f5d">
+      <title id="f5t">房屋各部位法定最低保修期限</title>
+      <desc id="f5d">地基基础和主体结构为设计合理使用年限；屋面防水、卫生间、房间、外墙防渗漏为5年；供热供冷为2个采暖期供冷期；电气管线、给排水管道、设备安装、装修工程为2年。</desc>
+      <text x="20" y="24" font-size="13" font-weight="600" fill="#16191e">保修期时间轴</text>
+      <text x="20" y="42" font-size="11.5" fill="#8a919b">自交付使用之日起算</text>
+
+      <line x1="196" y1="62" x2="660" y2="62" stroke="#eef0f3" stroke-width="1"/>
+      <line x1="196" y1="62" x2="196" y2="206" stroke="#c9cfd6" stroke-width="1.2" stroke-dasharray="3 3"/>
+      <text x="196" y="55" font-size="10.5" fill="#5b6470" text-anchor="middle" font-weight="600">交付</text>
+
+      <text x="20" y="86" font-size="12.5" fill="#16191e" font-weight="600">主体结构 / 地基</text>
+      <rect class="grow d1" x="196" y="74" width="464" height="16" rx="3" fill="#16191e"/>
+      <text class="fade" x="650" y="86" font-size="11.5" fill="#fff" text-anchor="end" font-weight="600">设计合理使用年限</text>
+
+      <text x="20" y="122" font-size="12.5" fill="#16191e" font-weight="600">防水 / 防渗漏</text>
+      <text x="20" y="137" font-size="10.5" fill="#8a919b">屋面、卫生间、房间、外墙</text>
+      <rect class="grow d2" x="196" y="110" width="186" height="16" rx="3" fill="#1f5f9e"/>
+      <text class="fade" x="392" y="122" font-size="12" fill="#1f5f9e" font-weight="700">5 年</text>
+
+      <text x="20" y="162" font-size="12.5" fill="#16191e" font-weight="600">供热与供冷</text>
+      <rect class="grow d3" x="196" y="150" width="112" height="16" rx="3" fill="#17795a"/>
+      <text class="fade" x="318" y="162" font-size="11.5" fill="#17795a" font-weight="600">2 个采暖期 / 供冷期</text>
+
+      <text x="20" y="196" font-size="12.5" fill="#16191e" font-weight="600">管线 / 设备 / 装修</text>
+      <text x="20" y="210" font-size="10.5" fill="#8a919b">电气、给排水、安装</text>
+      <rect class="grow d3" x="196" y="184" width="112" height="16" rx="3" fill="#9a6b06"/>
+      <text class="fade" x="318" y="196" font-size="12" fill="#9a6b06" font-weight="700">2 年</text>
+    </svg>
+    <figcaption>《住宅质量保证书》约定的保修期<b>不得低于上述标准</b>。超过保修期后，<b>屋面、外墙等共有部位</b>由物业牵头申请住宅专项维修资金；非公共部位自行维修。</figcaption>
+  </figure>
 
   <h3>你的数据存在哪</h3>
-  <p>勾选进度、房号信息、问题记录<b>全部只保存在你这台设备的浏览器本地</b>，不会上传到任何服务器，别人也看不到。</p>
+  <div class="facts">
+    <div class="fact hl"><div class="v">本机</div><div class="k">只存在这台设备的浏览器里，不上传服务器</div></div>
+    <div class="fact"><div class="v">0<small>次上传</small></div><div class="k">无后端、无依赖、无追踪</div></div>
+    <div class="fact"><div class="v">备份</div><div class="k">换手机或清缓存会丢，收房前后各导一次</div></div>
+  </div>
   <ul>
     <li>刷新页面、关掉再打开，进度都还在。</li>
     <li>数据按「浏览器 + 设备」分开存：手机上勾的，电脑上不会同步。</li>
-    <li>清除浏览器数据 / 换手机 / 用无痕模式会丢失。收房前后建议点一次顶部的<b>「备份」</b>存成文件。</li>
-    <li>换设备时：旧设备点「备份」→ 把文件传到新设备 → 点「恢复」导入即可。</li>
+    <li>换设备：旧设备点「备份」→ 文件传到新设备 → 点「恢复」导入。</li>
   </ul>
-  <div class="tip">
-    <b>提示：</b>iPhone Safari 和微信内置浏览器不共用存储空间。用 Safari 打开并「添加到主屏幕」，体验最稳。
-  </div>
+  <div class="tip"><svg><use href="#i-info"/></svg><span>iPhone Safari 和微信内置浏览器不共用存储空间。用 Safari 打开并「添加到主屏幕」，体验最稳。</span></div>
 
-  <h3>政策依据（用来讲道理）</h3>
-  <ul>
-    <li><b>《住宅项目规范》GB 55038-2025</b>（2025年5月1日起实施，强制性工程建设规范）：层高不低于 3.0m、4层以上强制加装电梯、楼板隔声标准提升并纳入竣工必检、阳台栏杆净高不低于 1.2m 等。</li>
-    <li><b>《建设工程质量管理条例》第四十条</b>：各类工程的最低保修期限；保修期自竣工验收合格之日起计算。</li>
-    <li><b>《房屋建筑工程质量保修办法》第七条</b>：最低保修期限明细；商品房屋保修期自交付使用之日起计算。</li>
-    <li><b>《最高人民法院关于审理商品房买卖合同纠纷案件适用法律若干问题的解释》第十四条</b>：面积误差 3% 的处理规则。</li>
-    <li><b>《城市房地产开发经营管理条例》</b>：项目竣工验收合格后方可交付使用。</li>
+  <h3>政策依据</h3>
+  <ul class="lawlist">
+    <li><span class="tag">GB 55038-2025</span><span><b>《住宅项目规范》</b>　2025-05-01 起实施，强制性规范：层高 ≥3.0m、4 层以上强制加梯、楼板隔声纳入竣工必检、阳台栏杆净高 ≥1.2m</span></li>
+    <li><span class="tag">第四十条</span><span><b>《建设工程质量管理条例》</b>　各类工程最低保修期限；保修期自竣工验收合格之日起算</span></li>
+    <li><span class="tag">第七条</span><span><b>《房屋建筑工程质量保修办法》</b>　最低保修期限明细；商品房屋保修期自交付使用之日起算</span></li>
+    <li><span class="tag">第十四条</span><span><b>最高法商品房买卖合同司法解释</b>　面积误差 3% 的处理规则</span></li>
+    <li><span class="tag">—</span><span><b>《城市房地产开发经营管理条例》</b>　项目竣工验收合格后方可交付使用</span></li>
   </ul>
-  <div class="note">
-    各地执行细则有差异（比如物业费起算日、车位权属、专项维修资金标准）。遇到争议：先找当地<b>住建局质安站</b>（质量问题）、<b>市场监管局/发改委</b>（收费问题）、<b>12345</b> 投诉；涉及重大质量问题可委托有资质的第三方检测机构出具鉴定报告。
-  </div>
+  <div class="note"><svg><use href="#i-info"/></svg><span>各地执行细则有差异（物业费起算日、车位权属、维修资金标准）。遇到争议：<b>住建局质安站</b>管质量问题，<b>市场监管局 / 发改委</b>管收费，<b>12345</b> 通用投诉；重大质量问题可委托有资质第三方检测机构出具鉴定报告。</span></div>
 
-  <div class="sec-nav"><a class="btn" href="#s6" onclick="goStep(6);return false;">&larr; 上一步</a><span class="sp"></span><a class="btn" href="#s1" onclick="goStep(1);return false;">回到步骤 1</a></div>
+  <div class="sec-nav"><a class="btn" href="#s6" onclick="goStep(6);return false;"><svg><use href="#i-arrow-l"/></svg>上一步</a><span class="sp"></span><a class="btn" href="#s1" onclick="goStep(1);return false;"><svg><use href="#i-arrow-u"/></svg>回到步骤 1</a></div>
 </section>
 
 <footer>
-  政策信息核对时间：2026年12月 · 具体以你所在城市的现行规定和购房合同约定为准<br>
-  数据仅存于本机浏览器 · 祝你收房顺利。
+  政策信息核对时间：2026 年 12 月 · 以所在城市现行规定和购房合同约定为准<br>
+  数据仅存于本机浏览器 · 祝你收房顺利
 </footer>
 
 </div>
@@ -703,13 +1325,13 @@
 
   var sections = Array.prototype.slice.call(document.querySelectorAll('section[data-step]'));
   var navItems = Array.prototype.slice.call(document.querySelectorAll('#navlist li'));
+  var navlist = document.getElementById('navlist');
   var boxes = Array.prototype.slice.call(document.querySelectorAll('.chk input[type=checkbox]'));
   var metas = Array.prototype.slice.call(document.querySelectorAll('.meta input'));
   var ta = document.getElementById('recNote');
   var TOTAL = sections.length;
   var cur = 1;
 
-  /* ---------- 存储读写 ---------- */
   function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   function fetch(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
@@ -737,7 +1359,7 @@
 
   function autoGrow(el) {
     el.style.height = 'auto';
-    el.style.height = Math.max(38, el.scrollHeight) + 'px';
+    el.style.height = Math.max(40, el.scrollHeight) + 'px';
   }
 
   function renderRows() {
@@ -868,6 +1490,7 @@
   });
 
   /* ---------- 进度与导航 ---------- */
+  var lastPct = -1;
   function renderProgress() {
     var done = boxes.filter(function (b) { return b.checked; }).length;
     var pct = boxes.length ? Math.round(done / boxes.length * 100) : 0;
@@ -884,38 +1507,45 @@
       if (cnt) cnt.textContent = d + '/' + cbs.length;
       li.classList.toggle('done', d === cbs.length);
     });
+
+    if (pct !== lastPct) {
+      lastPct = pct;
+      if (pct === 100) {
+        var fill = document.getElementById('fill');
+        fill.style.boxShadow = '0 0 0 3px rgba(23,121,90,.18)';
+        setTimeout(function () { fill.style.boxShadow = 'none'; }, 900);
+      }
+    }
   }
 
   function setActive(n, scroll) {
     cur = Math.max(1, Math.min(TOTAL, n));
-    navItems.forEach(function (li, i) {
-      li.classList.toggle('active', i + 1 === cur);
-    });
+    navItems.forEach(function (li, i) { li.classList.toggle('active', i + 1 === cur); });
     sections.forEach(function (sec, i) {
       var li = navItems[i];
       if (li && i + 1 !== cur) {
         var cbs = Array.prototype.slice.call(sec.querySelectorAll('.chk input[type=checkbox]'));
-        if (cbs.length && cbs.every(function (b) { return b.checked; })) {
-          li.classList.add('done');
-        }
+        if (cbs.length && cbs.every(function (b) { return b.checked; })) li.classList.add('done');
       }
     });
     var sec = sections[cur - 1];
     var title = sec ? (sec.querySelector('h2') || {}).textContent || '' : '';
-    document.getElementById('msN').textContent = '步骤 ' + cur + ' / ' + TOTAL;
+    document.getElementById('msN').textContent = 'STEP ' + cur + ' / ' + TOTAL;
     document.getElementById('msT').textContent = title;
     var p = document.getElementById('msPrev'), nx = document.getElementById('msNext');
     if (p) p.disabled = cur <= 1;
     if (nx) nx.disabled = cur >= TOTAL;
+    var mb = document.getElementById('msBar');
+    if (mb) mb.style.width = (cur / TOTAL * 100) + '%';
+    if (navlist) navlist.style.setProperty('--p', String((cur - 1) / Math.max(1, TOTAL - 1)));
     store(STEP_KEY, String(cur));
     if (scroll && sec) {
-      var y = sec.getBoundingClientRect().top + window.pageYOffset - 70;
+      var y = sec.getBoundingClientRect().top + window.pageYOffset - 72;
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   }
   function goStep(n) { setActive(n, true); }
 
-  /* 滚动联动 */
   var ticking = false;
   window.addEventListener('scroll', function () {
     if (ticking) return;
@@ -930,6 +1560,21 @@
       ticking = false;
     });
   }, { passive: true });
+
+  /* ---------- 滚动渐入 ---------- */
+  (function () {
+    var targets = Array.prototype.slice.call(document.querySelectorAll('[data-rv]'));
+    if (!('IntersectionObserver' in window)) {
+      targets.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    targets.forEach(function (el) { io.observe(el); });
+  })();
 
   /* ---------- 备份 / 恢复 ---------- */
   function exportData() {
